@@ -1500,7 +1500,11 @@
       const voiceFetchCache = new Map();
       let activeVoiceSources = [];
       let activeHtmlAudio = null;
+      let activeSpeechResolve = null;
+      let activeSpeechTimer = null;
       let voicePlayToken = 0;
+      let screenNavToken = 0;
+      let afterRewardCallback = null;
 
       function objSlug(name) {
         return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -1513,14 +1517,47 @@
           : ['num_' + p.a, 'conn_dikurangi', 'num_' + p.b, 'conn_sisa_berapa'];
       }
 
+      function clipGapAfter(clipId, nextClipId) {
+        if (!nextClipId) return 0;
+        if (nextClipId === 'conn_pintar') return 0.14;
+        if (nextClipId === 'conn_yuk_cari') return 0.18;
+        if (
+          clipId === 'conn_itu' ||
+          clipId === 'conn_betul_ada' ||
+          clipId === 'conn_ditambah' ||
+          clipId === 'conn_dikurangi' ||
+          clipId === 'conn_yuk_cari'
+        ) {
+          return 0.04;
+        }
+        return 0.05;
+      }
+
+      function finishActiveSpeech(result) {
+        if (activeSpeechTimer) {
+          clearTimeout(activeSpeechTimer);
+          activeSpeechTimer = null;
+        }
+        if (activeSpeechResolve) {
+          const fn = activeSpeechResolve;
+          activeSpeechResolve = null;
+          fn(result);
+        }
+      }
+
       function stopSpeech() {
         voicePlayToken++;
         activeVoiceSources.forEach(function (src) {
-          try { src.stop(); } catch (e) {}
+          try {
+            src.onended = null;
+            src.stop();
+          } catch (e) {}
         });
         activeVoiceSources = [];
         if (activeHtmlAudio) {
           try {
+            activeHtmlAudio.onended = null;
+            activeHtmlAudio.onerror = null;
             activeHtmlAudio.pause();
             activeHtmlAudio.currentTime = 0;
           } catch (e) {}
@@ -1529,6 +1566,7 @@
         try {
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         } catch (e) {}
+        finishActiveSpeech({ completed: false, muted: false });
       }
 
       function loadVoiceBuffer(clipId) {
@@ -1594,10 +1632,16 @@
         return idVoices[0];
       }
 
-      function speakFallbackTTS(text, rateOverride) {
-        if (!state.audioEnabled || !text) return;
+      function speakFallbackTTS(text, rateOverride, token, onComplete) {
+        if (!state.audioEnabled || !text) {
+          if (onComplete) onComplete({ completed: true, muted: !state.audioEnabled });
+          return;
+        }
         try {
-          if (!('speechSynthesis' in window)) return;
+          if (!('speechSynthesis' in window)) {
+            if (onComplete) onComplete({ completed: true, muted: true });
+            return;
+          }
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(String(text));
           utter.lang = 'id-ID';
@@ -1605,30 +1649,52 @@
           utter.pitch = 1.0;
           const bestVoice = pickBestIndonesianVoice();
           if (bestVoice) utter.voice = bestVoice;
+          utter.onend = function () {
+            if (token === voicePlayToken && onComplete) onComplete({ completed: true, muted: false });
+          };
+          utter.onerror = function () {
+            if (token === voicePlayToken && onComplete) onComplete({ completed: true, muted: false });
+          };
           window.speechSynthesis.speak(utter);
-        } catch (e) {}
+          // Safety timer in case browser fails to fire utterance onend
+          const estMs = Math.max(2500, Math.min(12000, String(text).length * 95));
+          activeSpeechTimer = setTimeout(function () {
+            if (token === voicePlayToken && onComplete) onComplete({ completed: true, muted: false });
+          }, estMs);
+        } catch (e) {
+          if (onComplete) onComplete({ completed: true, muted: false });
+        }
       }
 
-      function playClipsHtmlFallback(clipIds, token, fallbackText, rateOverride) {
+      function playClipsHtmlFallback(clipIds, token, fallbackText, rateOverride, onComplete) {
         let idx = 0;
         function playNext() {
           if (token !== voicePlayToken || !state.audioEnabled) return;
           if (idx >= clipIds.length) {
             activeHtmlAudio = null;
+            if (onComplete) onComplete({ completed: true, muted: false });
             return;
           }
-          const audio = new Audio(AUDIO_BASE + clipIds[idx] + '.mp3');
+          const curId = clipIds[idx];
+          const nextId = clipIds[idx + 1];
+          const audio = new Audio(AUDIO_BASE + curId + '.mp3');
           activeHtmlAudio = audio;
           idx++;
           audio.onended = function () {
             if (token === voicePlayToken) {
-              setTimeout(playNext, 45);
+              const gapMs = Math.round(clipGapAfter(curId, nextId) * 1000);
+              if (idx >= clipIds.length) {
+                activeHtmlAudio = null;
+                if (onComplete) onComplete({ completed: true, muted: false });
+              } else {
+                setTimeout(playNext, gapMs);
+              }
             }
           };
           audio.onerror = function () {
             activeHtmlAudio = null;
             if (token === voicePlayToken) {
-              speakFallbackTTS(fallbackText, rateOverride);
+              speakFallbackTTS(fallbackText, rateOverride, token, onComplete);
             }
           };
           const playPromise = audio.play();
@@ -1636,7 +1702,7 @@
             playPromise.catch(function () {
               activeHtmlAudio = null;
               if (token === voicePlayToken) {
-                speakFallbackTTS(fallbackText, rateOverride);
+                speakFallbackTTS(fallbackText, rateOverride, token, onComplete);
               }
             });
           }
@@ -1647,52 +1713,78 @@
       function speakClips(clipIds, fallbackText, rateOverride) {
         if (fallbackText) state.lastSpeech = fallbackText;
         state.lastClips = Array.isArray(clipIds) && clipIds.length ? clipIds.slice() : null;
-        if (!state.audioEnabled) return;
+        if (!state.audioEnabled) {
+          return Promise.resolve({ completed: true, muted: true });
+        }
 
         stopSpeech();
         const myToken = voicePlayToken;
 
-        if (!state.lastClips) {
-          speakFallbackTTS(fallbackText, rateOverride);
-          return;
-        }
-
-        const ids = state.lastClips;
-        const ctx = getAudioCtx();
-        if (!ctx) {
-          playClipsHtmlFallback(ids, myToken, fallbackText, rateOverride);
-          return;
-        }
-
-        Promise.all(ids.map(loadVoiceBuffer))
-          .then(function (buffers) {
-            if (myToken !== voicePlayToken || !state.audioEnabled) return;
-            if (ctx.state === 'suspended') {
-              ctx.resume().catch(function () {});
+        return new Promise(function (resolve) {
+          activeSpeechResolve = resolve;
+          function done(res) {
+            if (myToken === voicePlayToken) {
+              finishActiveSpeech(res);
             }
-            let startTime = ctx.currentTime + 0.015;
-            buffers.forEach(function (buf, idx) {
-              const src = ctx.createBufferSource();
-              src.buffer = buf;
-              src.connect(ctx.destination);
-              src.start(startTime);
-              activeVoiceSources.push(src);
-              src.onended = function () {
-                const pos = activeVoiceSources.indexOf(src);
-                if (pos !== -1) activeVoiceSources.splice(pos, 1);
-              };
-              const gap = (ids[idx] === 'conn_itu' || ids[idx] === 'conn_betul_ada' || ids[idx] === 'conn_ditambah' || ids[idx] === 'conn_dikurangi') ? 0.04 : 0.065;
-              startTime += buf.duration + gap;
+          }
+
+          if (!state.lastClips) {
+            speakFallbackTTS(fallbackText, rateOverride, myToken, done);
+            return;
+          }
+
+          const ids = state.lastClips;
+          const ctx = getAudioCtx();
+          if (!ctx) {
+            playClipsHtmlFallback(ids, myToken, fallbackText, rateOverride, done);
+            return;
+          }
+
+          Promise.all(ids.map(loadVoiceBuffer))
+            .then(function (buffers) {
+              if (myToken !== voicePlayToken || !state.audioEnabled) return;
+              const readyPromise = ctx.state === 'suspended'
+                ? ctx.resume().catch(function () {})
+                : Promise.resolve();
+              return readyPromise.then(function () {
+                if (myToken !== voicePlayToken || !state.audioEnabled) return;
+                let startTime = ctx.currentTime + 0.02;
+                let totalDur = 0.02;
+                buffers.forEach(function (buf, idx) {
+                  const src = ctx.createBufferSource();
+                  src.buffer = buf;
+                  src.connect(ctx.destination);
+                  src.start(startTime);
+                  activeVoiceSources.push(src);
+                  const isLast = idx === buffers.length - 1;
+                  src.onended = function () {
+                    const pos = activeVoiceSources.indexOf(src);
+                    if (pos !== -1) activeVoiceSources.splice(pos, 1);
+                    if (isLast && myToken === voicePlayToken) {
+                      done({ completed: true, muted: false });
+                    }
+                  };
+                  const gap = clipGapAfter(ids[idx], ids[idx + 1]);
+                  startTime += buf.duration + gap;
+                  totalDur += buf.duration + gap;
+                });
+                // Safety fallback timer in case onended is throttled
+                activeSpeechTimer = setTimeout(function () {
+                  if (myToken === voicePlayToken) {
+                    done({ completed: true, muted: false });
+                  }
+                }, Math.round(totalDur * 1000) + 600);
+              });
+            })
+            .catch(function () {
+              if (myToken !== voicePlayToken || !state.audioEnabled) return;
+              playClipsHtmlFallback(ids, myToken, fallbackText, rateOverride, done);
             });
-          })
-          .catch(function () {
-            if (myToken !== voicePlayToken || !state.audioEnabled) return;
-            playClipsHtmlFallback(ids, myToken, fallbackText, rateOverride);
-          });
+        });
       }
 
       function speak(text, rateOverride) {
-        speakClips(null, text, rateOverride);
+        return speakClips(null, text, rateOverride);
       }
 
       /* ========================
@@ -1726,7 +1818,7 @@
         document.getElementById('mascotHint').textContent = hint || '';
         state.lastSpeech = text;
         state.lastClips = Array.isArray(clips) && clips.length ? clips.slice() : null;
-        if (shouldSpeak) speakClips(state.lastClips, text);
+        if (shouldSpeak) return speakClips(state.lastClips, text);
       }
 
       function awardStar() {
@@ -1745,20 +1837,38 @@
           }
         });
         saveState();
+        return newlyUnlocked;
+      }
 
-        if (newlyUnlocked) {
+      function showStickerReward(sticker, onContinue) {
+        afterRewardCallback = typeof onContinue === 'function' ? onContinue : null;
+        sfxFanfare();
+        document.getElementById('rewardEmoji').textContent = sticker.emoji;
+        document.getElementById('rewardTitle').textContent = 'Stiker Baru: ' + sticker.name + '!';
+        document.getElementById('rewardDesc').textContent = sticker.fact;
+        document.getElementById('rewardModal').classList.add('open');
+        speakClips(
+          ['sticker_unlock_' + sticker.id],
+          'Hore! Kamu mendapat stiker baru, ' + sticker.name + '. ' + sticker.fact
+        );
+      }
+
+      function afterCelebration(speechPromise, newlyUnlocked, expectedScreen, nextFn) {
+        const navAtStart = screenNavToken;
+        Promise.resolve(speechPromise).then(function (res) {
+          if (navAtStart !== screenNavToken || state.screen !== expectedScreen) return;
+          const waitMs = (res && res.muted) ? 1200 : 420;
           setTimeout(function () {
-            sfxFanfare();
-            document.getElementById('rewardEmoji').textContent = newlyUnlocked.emoji;
-            document.getElementById('rewardTitle').textContent = 'Stiker Baru: ' + newlyUnlocked.name + '!';
-            document.getElementById('rewardDesc').textContent = newlyUnlocked.fact;
-            document.getElementById('rewardModal').classList.add('open');
-            speakClips(
-              ['sticker_unlock_' + newlyUnlocked.id],
-              'Hore! Kamu mendapat stiker baru, ' + newlyUnlocked.name + '. ' + newlyUnlocked.fact
-            );
-          }, 750);
-        }
+            if (navAtStart !== screenNavToken || state.screen !== expectedScreen) return;
+            if (newlyUnlocked) {
+              showStickerReward(newlyUnlocked, function () {
+                if (state.screen === expectedScreen) nextFn();
+              });
+            } else {
+              nextFn();
+            }
+          }, waitMs);
+        });
       }
 
       function shuffle(arr) {
@@ -1790,6 +1900,8 @@
          SCREEN 0: HOME MAP
       ======================== */
       function renderHome() {
+        screenNavToken++;
+        stopSpeech();
         state.screen = 'home';
         const lvlLabel = state.level === 'tk' ? 'Level TK (5–6 Tahun)' : 'Level SD Awal (7–8 Tahun)';
         setMascotMessage(
@@ -1893,6 +2005,7 @@
       }
 
       function startSukuQuiz() {
+        state.sukuLocked = false;
         const syls = VOWELS.map(function (v) { return state.selectedCons + v; });
         state.sukuQuizTarget = pickRandom(syls);
         const tLow = state.sukuQuizTarget.toLowerCase();
@@ -1906,7 +2019,9 @@
       }
 
       function renderSuku() {
+        screenNavToken++;
         state.screen = 'suku';
+        state.sukuLocked = false;
         const consList = getConsonantsForLevel();
         if (consList.indexOf(state.selectedCons) === -1) {
           state.selectedCons = 'B';
@@ -1965,6 +2080,7 @@
 
         document.getElementById('modeExplore').addEventListener('click', function () {
           sfxTap();
+          stopSpeech();
           state.sukuSubmode = 'explore';
           renderSuku();
         });
@@ -2000,19 +2116,21 @@
               speakClips(['syl_' + sLow], sLow, 0.88);
               showFeedback('sukuFeedback', '🔊 Ini berbunyi: ' + syl, 'good');
             } else {
+              if (state.sukuLocked) return;
               if (!state.sukuQuizTarget) startSukuQuiz();
               if (syl === state.sukuQuizTarget) {
+                state.sukuLocked = true;
                 sfxSuccess();
                 card.classList.add('correct-glow');
                 showFeedback('sukuFeedback', '⭐ Benar sekali! Itu ' + syl + '!', 'good');
-                speakClips(['hebat_suku_' + sLow], 'Hebat! Itu ' + sLow + '!');
-                awardStar();
-                setTimeout(function () {
+                const praise = speakClips(['hebat_suku_' + sLow], 'Hebat! Itu ' + sLow + '!');
+                const newlyUnlocked = awardStar();
+                afterCelebration(praise, newlyUnlocked, 'suku', function () {
                   if (state.screen === 'suku' && state.sukuSubmode === 'quiz') {
                     renderSuku();
                     startSukuQuiz();
                   }
-                }, 1400);
+                });
               } else {
                 const tLow = state.sukuQuizTarget.toLowerCase();
                 sfxTryAgain();
@@ -2063,7 +2181,8 @@
       /* ========================
          SCREEN 2: SUSUN KATA HUTAN
       ======================== */
-      function nextWordProblem() {
+      function nextWordProblem(deferAfterPromise) {
+        const navId = ++screenNavToken;
         const pool = state.level === 'tk' ? WORDS_TK : WORDS_SD;
         let next = pickRandom(pool);
         if (state.currentWord && pool.length > 1) {
@@ -2086,11 +2205,18 @@
             .concat(tiles.map(function (t) { return 'syl_' + t.text.toLowerCase(); }))
         );
         renderKata();
-        setTimeout(function () {
-          if (state.screen === 'kata') {
-            speakClips(['kata_prompt_' + wl], 'Ayo susun kata, ' + wl);
-          }
-        }, 260);
+        const speakPrompt = function () {
+          setTimeout(function () {
+            if (navId === screenNavToken && state.screen === 'kata') {
+              speakClips(['kata_prompt_' + wl], 'Ayo susun kata, ' + wl);
+            }
+          }, 220);
+        };
+        if (deferAfterPromise) {
+          Promise.resolve(deferAfterPromise).then(speakPrompt);
+        } else {
+          speakPrompt();
+        }
       }
 
       function renderKata() {
@@ -2159,8 +2285,11 @@
             sfxTap();
             tileObj.used = true;
             state.wordSlots[emptyIdx] = tileObj;
-            const tLow = tileObj.text.toLowerCase();
-            speakClips(['syl_' + tLow], tLow, 0.9);
+            const willComplete = state.wordSlots.indexOf(null) === -1;
+            if (!willComplete) {
+              const tLow = tileObj.text.toLowerCase();
+              speakClips(['syl_' + tLow], tLow, 0.9);
+            }
             renderKata();
             checkWordAnswer();
           });
@@ -2213,18 +2342,15 @@
             }, idx * 360);
           });
 
-          setTimeout(function () {
-            speakClips(
-              ['kata_success_' + tLow],
-              state.currentWord.syls.join(' ').toLowerCase() + ', ' + tLow + '! Hebat!',
-              0.88
-            );
-          }, 260);
-
-          awardStar();
-          setTimeout(function () {
-            if (state.screen === 'kata') nextWordProblem();
-          }, 2400);
+          const praise = speakClips(
+            ['kata_success_' + tLow],
+            state.currentWord.syls.join(' ').toLowerCase() + ', ' + tLow + '! Hebat!',
+            0.88
+          );
+          const newlyUnlocked = awardStar();
+          afterCelebration(praise, newlyUnlocked, 'kata', function () {
+            nextWordProblem();
+          });
         } else {
           sfxTryAgain();
           showFeedback('kataFeedback', 'Hampir benar! Ketuk kotak di atas untuk mengganti suku katanya ya.', 'try');
@@ -2255,7 +2381,8 @@
         return shuffle(Array.from(set));
       }
 
-      function nextCountProblem() {
+      function nextCountProblem(deferAfterPromise) {
+        const navId = ++screenNavToken;
         const minC = state.level === 'tk' ? 2 : 7;
         const maxC = state.level === 'tk' ? 10 : 18;
         const count = minC + Math.floor(Math.random() * (maxC - minC + 1));
@@ -2272,11 +2399,18 @@
         for (let k = 1; k <= Math.min(count, 25); k++) toPreload.push('num_' + k);
         preloadClips(toPreload);
         renderHitung();
-        setTimeout(function () {
-          if (state.screen === 'hitung') {
-            speakClips(['hitung_q_' + oSlug], 'Ada berapa ' + obj.name + ' di taman? Yuk kita hitung bersama!');
-          }
-        }, 250);
+        const speakPrompt = function () {
+          setTimeout(function () {
+            if (navId === screenNavToken && state.screen === 'hitung') {
+              speakClips(['hitung_q_' + oSlug], 'Ada berapa ' + obj.name + ' di taman? Yuk kita hitung bersama!');
+            }
+          }, 220);
+        };
+        if (deferAfterPromise) {
+          Promise.resolve(deferAfterPromise).then(speakPrompt);
+        } else {
+          speakPrompt();
+        }
       }
 
       function renderHitung() {
@@ -2354,14 +2488,14 @@
               btn.classList.add('is-correct', 'correct-glow');
               sfxSuccess();
               showFeedback('hitungFeedback', '⭐ Betul! Ada ' + prob.count + ' ' + prob.obj.name + '!', 'good');
-              speakClips(
+              const praise = speakClips(
                 prob.count <= 25 ? ['conn_betul_ada', 'num_' + prob.count, 'obj_' + oSlug, 'conn_pintar'] : null,
                 'Betul! Ada ' + (NUMBER_WORDS[prob.count] || prob.count) + ' ' + prob.obj.name + '. Pintar sekali!'
               );
-              awardStar();
-              setTimeout(function () {
-                if (state.screen === 'hitung') nextCountProblem();
-              }, 2100);
+              const newlyUnlocked = awardStar();
+              afterCelebration(praise, newlyUnlocked, 'hitung', function () {
+                nextCountProblem();
+              });
             } else {
               btn.classList.add('is-wrong', 'wrong-shake');
               sfxTryAgain();
@@ -2386,7 +2520,8 @@
       /* ========================
          SCREEN 4: TAMBAH & KURANG
       ======================== */
-      function nextMathProblem() {
+      function nextMathProblem(deferAfterPromise) {
+        const navId = ++screenNavToken;
         const op = Math.random() < 0.55 ? '+' : '-';
         const obj = pickRandom(COUNT_OBJECTS);
         let a, b, answer;
@@ -2429,14 +2564,21 @@
         for (let k = 1; k <= Math.min(Math.max(answer, 10), 25); k++) toPreload.push('num_' + k);
         preloadClips(toPreload);
         renderTambah();
-        setTimeout(function () {
-          if (state.screen === 'tambah') {
-            const phrase = op === '+'
-              ? (NUMBER_WORDS[a] || a) + ' ditambah ' + (NUMBER_WORDS[b] || b) + ' sama dengan berapa?'
-              : (NUMBER_WORDS[a] || a) + ' dikurangi ' + (NUMBER_WORDS[b] || b) + ' sisanya berapa?';
-            speakClips(qClips, phrase);
-          }
-        }, 250);
+        const speakPrompt = function () {
+          setTimeout(function () {
+            if (navId === screenNavToken && state.screen === 'tambah') {
+              const phrase = op === '+'
+                ? (NUMBER_WORDS[a] || a) + ' ditambah ' + (NUMBER_WORDS[b] || b) + ' sama dengan berapa?'
+                : (NUMBER_WORDS[a] || a) + ' dikurangi ' + (NUMBER_WORDS[b] || b) + ' sisanya berapa?';
+              speakClips(qClips, phrase);
+            }
+          }, 220);
+        };
+        if (deferAfterPromise) {
+          Promise.resolve(deferAfterPromise).then(speakPrompt);
+        } else {
+          speakPrompt();
+        }
       }
 
       function renderTambah() {
@@ -2555,14 +2697,14 @@
               if (eqBox) eqBox.textContent = p.answer;
               sfxSuccess();
               showFeedback('tambahFeedback', '🌟 Keren! ' + p.a + ' ' + (isAdd ? '+' : '−') + ' ' + p.b + ' = ' + p.answer + '!', 'good');
-              speakClips(
+              const praise = speakClips(
                 p.answer <= 25 ? ['math_ok_' + p.answer] : null,
                 'Benar sekali! Jawabannya ' + (NUMBER_WORDS[p.answer] || p.answer) + '!'
               );
-              awardStar();
-              setTimeout(function () {
-                if (state.screen === 'tambah') nextMathProblem();
-              }, 2000);
+              const newlyUnlocked = awardStar();
+              afterCelebration(praise, newlyUnlocked, 'tambah', function () {
+                nextMathProblem();
+              });
             } else {
               btn.classList.add('is-wrong', 'wrong-shake');
               sfxTryAgain();
@@ -2583,6 +2725,8 @@
          SCREEN 5: ALBUM STIKER
       ======================== */
       function renderAlbum() {
+        screenNavToken++;
+        stopSpeech();
         state.screen = 'album';
         setMascotMessage(
           'Ini Album Stiker Teman Hutanmu!',
@@ -2640,12 +2784,12 @@
         el.className = 'feedback-pill show ' + kind;
       }
 
-      function goToScreen(name) {
+      function goToScreen(name, deferPromptPromise) {
         if (name === 'home') renderHome();
         else if (name === 'suku') renderSuku();
-        else if (name === 'kata') { state.currentWord = null; nextWordProblem(); }
-        else if (name === 'hitung') { state.countProblem = null; nextCountProblem(); }
-        else if (name === 'tambah') { state.mathProblem = null; nextMathProblem(); }
+        else if (name === 'kata') { state.currentWord = null; nextWordProblem(deferPromptPromise); }
+        else if (name === 'hitung') { state.countProblem = null; nextCountProblem(deferPromptPromise); }
+        else if (name === 'tambah') { state.mathProblem = null; nextMathProblem(deferPromptPromise); }
         else if (name === 'album') renderAlbum();
       }
 
@@ -2660,11 +2804,32 @@
         state.level = newLvl;
         saveState();
         updateLevelButtons();
-        speakClips(
+        const levelAnnounce = speakClips(
           [newLvl === 'tk' ? 'level_tk' : 'level_sd'],
           newLvl === 'tk' ? 'Level TK aktif!' : 'Level SD awal aktif!'
         );
-        goToScreen(state.screen);
+        if (state.screen === 'home' || state.screen === 'album') {
+          // Keep level announcement playing while refreshing home/album text
+          if (state.screen === 'home') {
+            const lvlLabel = state.level === 'tk' ? 'Level TK (5–6 Tahun)' : 'Level SD Awal (7–8 Tahun)';
+            document.getElementById('mascotHint').textContent = 'Sedang aktif: ' + lvlLabel + ' — pilih salah satu permainan seru di bawah!';
+            const stage = document.getElementById('stageContainer');
+            if (stage) {
+              const descs = stage.querySelectorAll('.tile-desc');
+              if (descs[1]) descs[1].textContent = state.level === 'tk'
+                ? 'Rangkai 2 suku kata jadi nama benda & hewan lucu (BO-LA, BU-KU).'
+                : 'Rangkai 3 suku kata & bunyi ng/ny (BU-NGA, KE-LIN-CI, PE-LA-NGI).';
+              if (descs[2]) descs[2].textContent = state.level === 'tk'
+                ? 'Sentuh satu per satu buah di taman untuk belajar menghitung 1–10!'
+                : 'Hitung benda sampai 20 dengan suara hitungan interaktif!';
+              if (descs[3]) descs[3].textContent = state.level === 'tk'
+                ? 'Belajar tambah (+) dan kurang (−) sampai 10 dengan gambar nyata!'
+                : 'Tantangan tambah (+) dan kurang (−) visual sampai 20!';
+            }
+          }
+        } else {
+          goToScreen(state.screen, levelAnnounce);
+        }
       }
 
       /* ========================
@@ -2705,7 +2870,13 @@
 
       document.getElementById('btnCloseReward').addEventListener('click', function () {
         sfxTap();
+        stopSpeech();
         document.getElementById('rewardModal').classList.remove('open');
+        if (afterRewardCallback) {
+          const cb = afterRewardCallback;
+          afterRewardCallback = null;
+          cb();
+        }
       });
 
       document.getElementById('btnParentInfo').addEventListener('click', function () {
