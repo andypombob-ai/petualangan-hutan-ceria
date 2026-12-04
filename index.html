@@ -1291,7 +1291,7 @@
       <ul class="parent-list">
         <li><strong>Level TK (5–6 thn):</strong> Membaca 2 suku kata terbuka (BO-LA, BU-KU), menghitung 1–10, tambah &amp; kurang visual ≤ 10.</li>
         <li><strong>Level SD Awal (7–8 thn):</strong> Suku kata 3 bagian &amp; bunyi <code>ng/ny</code> (BU-NGA, KE-LIN-CI), berhitung sampai 20.</li>
-        <li><strong>Audio Bahasa Indonesia:</strong> Memakai suara bawaan browser (Web Speech API) tanpa kuota berbayar.</li>
+        <li><strong>Audio Bahasa Indonesia Alami:</strong> Memakai suara manusiawi (Neural Bahasa Indonesia) yang ramah anak, dengan cadangan suara browser saat offline.</li>
         <li><strong>Tanpa Hukuman:</strong> Anak selalu didorong mencoba lagi dengan lembut sambil mengoleksi 12 stiker hewan hutan.</li>
       </ul>
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -1392,7 +1392,8 @@
         unlockedStickers: [],
         audioEnabled: true,
         missionProgress: 0,
-        lastSpeech: 'Halo teman kecil! Aku Milo si Rubah. Yuk pilih petualangan hari ini!',
+        lastSpeech: 'Halo teman kecil! Aku Milo si Rubah. Mau belajar apa hari ini?',
+        lastClips: ['home_welcome'],
         // Suku kata state
         sukuSubmode: 'explore', // 'explore' | 'quiz'
         selectedCons: 'B',
@@ -1494,21 +1495,204 @@
         });
       }
 
-      function speak(text, rateOverride) {
-        state.lastSpeech = text;
-        if (!state.audioEnabled) return;
+      const AUDIO_BASE = 'audio/';
+      const voiceBufferCache = new Map();
+      const voiceFetchCache = new Map();
+      let activeVoiceSources = [];
+      let activeHtmlAudio = null;
+      let voicePlayToken = 0;
+
+      function objSlug(name) {
+        return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      }
+
+      function mathQuestionClips(p) {
+        if (!p || p.a > 25 || p.b > 25) return null;
+        return p.op === '+'
+          ? ['num_' + p.a, 'conn_ditambah', 'num_' + p.b, 'conn_sama_berapa']
+          : ['num_' + p.a, 'conn_dikurangi', 'num_' + p.b, 'conn_sisa_berapa'];
+      }
+
+      function stopSpeech() {
+        voicePlayToken++;
+        activeVoiceSources.forEach(function (src) {
+          try { src.stop(); } catch (e) {}
+        });
+        activeVoiceSources = [];
+        if (activeHtmlAudio) {
+          try {
+            activeHtmlAudio.pause();
+            activeHtmlAudio.currentTime = 0;
+          } catch (e) {}
+          activeHtmlAudio = null;
+        }
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      function loadVoiceBuffer(clipId) {
+        if (voiceBufferCache.has(clipId)) {
+          return Promise.resolve(voiceBufferCache.get(clipId));
+        }
+        if (voiceFetchCache.has(clipId)) {
+          return voiceFetchCache.get(clipId);
+        }
+        const ctx = getAudioCtx();
+        if (!ctx || !window.fetch) {
+          return Promise.reject(new Error('No AudioContext or fetch'));
+        }
+        const p = fetch(AUDIO_BASE + clipId + '.mp3', { cache: 'force-cache' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.arrayBuffer();
+          })
+          .then(function (arrBuf) {
+            return new Promise(function (resolve, reject) {
+              const maybePromise = ctx.decodeAudioData(arrBuf, resolve, reject);
+              if (maybePromise && typeof maybePromise.then === 'function') {
+                maybePromise.then(resolve, reject);
+              }
+            });
+          })
+          .then(function (audioBuf) {
+            voiceBufferCache.set(clipId, audioBuf);
+            voiceFetchCache.delete(clipId);
+            return audioBuf;
+          })
+          .catch(function (err) {
+            voiceFetchCache.delete(clipId);
+            throw err;
+          });
+        voiceFetchCache.set(clipId, p);
+        return p;
+      }
+
+      function preloadClips(clipIds) {
+        if (!Array.isArray(clipIds)) return;
+        clipIds.forEach(function (id) {
+          if (id && !voiceBufferCache.has(id) && !voiceFetchCache.has(id)) {
+            loadVoiceBuffer(id).catch(function () {});
+          }
+        });
+      }
+
+      function pickBestIndonesianVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const idVoices = voices.filter(function (v) {
+          return (v.lang || '').toLowerCase().indexOf('id') === 0;
+        });
+        if (!idVoices.length) return null;
+        const preferred = ['gadis', 'natural', 'neural', 'google', 'damayanti', 'ardi'];
+        for (let i = 0; i < preferred.length; i++) {
+          const match = idVoices.find(function (v) {
+            return (v.name || '').toLowerCase().indexOf(preferred[i]) !== -1;
+          });
+          if (match) return match;
+        }
+        return idVoices[0];
+      }
+
+      function speakFallbackTTS(text, rateOverride) {
+        if (!state.audioEnabled || !text) return;
         try {
           if (!('speechSynthesis' in window)) return;
           window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(String(text).toLowerCase());
+          const utter = new SpeechSynthesisUtterance(String(text));
           utter.lang = 'id-ID';
-          utter.rate = rateOverride || 0.88;
-          utter.pitch = 1.12;
-          const voices = window.speechSynthesis.getVoices() || [];
-          const idVoice = voices.find(function (v) { return (v.lang || '').toLowerCase().indexOf('id') === 0; });
-          if (idVoice) utter.voice = idVoice;
+          utter.rate = rateOverride || 0.94;
+          utter.pitch = 1.0;
+          const bestVoice = pickBestIndonesianVoice();
+          if (bestVoice) utter.voice = bestVoice;
           window.speechSynthesis.speak(utter);
         } catch (e) {}
+      }
+
+      function playClipsHtmlFallback(clipIds, token, fallbackText, rateOverride) {
+        let idx = 0;
+        function playNext() {
+          if (token !== voicePlayToken || !state.audioEnabled) return;
+          if (idx >= clipIds.length) {
+            activeHtmlAudio = null;
+            return;
+          }
+          const audio = new Audio(AUDIO_BASE + clipIds[idx] + '.mp3');
+          activeHtmlAudio = audio;
+          idx++;
+          audio.onended = function () {
+            if (token === voicePlayToken) {
+              setTimeout(playNext, 45);
+            }
+          };
+          audio.onerror = function () {
+            activeHtmlAudio = null;
+            if (token === voicePlayToken) {
+              speakFallbackTTS(fallbackText, rateOverride);
+            }
+          };
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function () {
+              activeHtmlAudio = null;
+              if (token === voicePlayToken) {
+                speakFallbackTTS(fallbackText, rateOverride);
+              }
+            });
+          }
+        }
+        playNext();
+      }
+
+      function speakClips(clipIds, fallbackText, rateOverride) {
+        if (fallbackText) state.lastSpeech = fallbackText;
+        state.lastClips = Array.isArray(clipIds) && clipIds.length ? clipIds.slice() : null;
+        if (!state.audioEnabled) return;
+
+        stopSpeech();
+        const myToken = voicePlayToken;
+
+        if (!state.lastClips) {
+          speakFallbackTTS(fallbackText, rateOverride);
+          return;
+        }
+
+        const ids = state.lastClips;
+        const ctx = getAudioCtx();
+        if (!ctx) {
+          playClipsHtmlFallback(ids, myToken, fallbackText, rateOverride);
+          return;
+        }
+
+        Promise.all(ids.map(loadVoiceBuffer))
+          .then(function (buffers) {
+            if (myToken !== voicePlayToken || !state.audioEnabled) return;
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(function () {});
+            }
+            let startTime = ctx.currentTime + 0.015;
+            buffers.forEach(function (buf, idx) {
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+              src.connect(ctx.destination);
+              src.start(startTime);
+              activeVoiceSources.push(src);
+              src.onended = function () {
+                const pos = activeVoiceSources.indexOf(src);
+                if (pos !== -1) activeVoiceSources.splice(pos, 1);
+              };
+              const gap = (ids[idx] === 'conn_itu' || ids[idx] === 'conn_betul_ada' || ids[idx] === 'conn_ditambah' || ids[idx] === 'conn_dikurangi') ? 0.04 : 0.065;
+              startTime += buf.duration + gap;
+            });
+          })
+          .catch(function () {
+            if (myToken !== voicePlayToken || !state.audioEnabled) return;
+            playClipsHtmlFallback(ids, myToken, fallbackText, rateOverride);
+          });
+      }
+
+      function speak(text, rateOverride) {
+        speakClips(null, text, rateOverride);
       }
 
       /* ========================
@@ -1537,11 +1721,12 @@
         setTimeout(function () { av.classList.remove('happy'); }, 1400);
       }
 
-      function setMascotMessage(text, hint, shouldSpeak) {
+      function setMascotMessage(text, hint, shouldSpeak, clips) {
         document.getElementById('mascotText').textContent = text;
         document.getElementById('mascotHint').textContent = hint || '';
         state.lastSpeech = text;
-        if (shouldSpeak) speak(text);
+        state.lastClips = Array.isArray(clips) && clips.length ? clips.slice() : null;
+        if (shouldSpeak) speakClips(state.lastClips, text);
       }
 
       function awardStar() {
@@ -1568,7 +1753,10 @@
             document.getElementById('rewardTitle').textContent = 'Stiker Baru: ' + newlyUnlocked.name + '!';
             document.getElementById('rewardDesc').textContent = newlyUnlocked.fact;
             document.getElementById('rewardModal').classList.add('open');
-            speak('Hore! Kamu mendapat stiker baru, ' + newlyUnlocked.name + '. ' + newlyUnlocked.fact);
+            speakClips(
+              ['sticker_unlock_' + newlyUnlocked.id],
+              'Hore! Kamu mendapat stiker baru, ' + newlyUnlocked.name + '. ' + newlyUnlocked.fact
+            );
           }, 750);
         }
       }
@@ -1607,8 +1795,10 @@
         setMascotMessage(
           'Halo teman kecil! Aku Milo si Rubah. Mau belajar apa hari ini?',
           'Sedang aktif: ' + lvlLabel + ' — pilih salah satu permainan seru di bawah!',
-          false
+          false,
+          ['home_welcome']
         );
+        preloadClips(['home_welcome', 'mascot_hello']);
 
         const unlockedCount = state.unlockedStickers.length;
         const previewStickers = STICKERS.slice(0, 6).map(function (st) {
@@ -1705,12 +1895,14 @@
       function startSukuQuiz() {
         const syls = VOWELS.map(function (v) { return state.selectedCons + v; });
         state.sukuQuizTarget = pickRandom(syls);
+        const tLow = state.sukuQuizTarget.toLowerCase();
         setMascotMessage(
           'Coba ketuk suku kata: "' + state.sukuQuizTarget + '"!',
           'Tekan tombol Dengar jika ingin mendengar ulang bunyinya.',
-          false
+          false,
+          ['mana_suku_' + tLow]
         );
-        speak('Mana suku kata ' + state.sukuQuizTarget.toLowerCase() + '?');
+        speakClips(['mana_suku_' + tLow], 'Mana suku kata ' + tLow + '?');
       }
 
       function renderSuku() {
@@ -1720,12 +1912,18 @@
           state.selectedCons = 'B';
         }
         const syls = VOWELS.map(function (v) { return state.selectedCons + v; });
+        const consLow = state.selectedCons.toLowerCase();
+        preloadClips(
+          syls.map(function (s) { return 'syl_' + s.toLowerCase(); })
+            .concat(['row5_' + consLow, 'row3_' + consLow, 'conn_itu', 'conn_yuk_cari'])
+        );
 
         if (state.sukuSubmode === 'explore') {
           setMascotMessage(
             'Ketuk kartu warna-warni untuk mendengar bunyi suku katanya!',
             'Pilih huruf di atas, lalu dengarkan ' + syls.join(' - ') + '.',
-            false
+            false,
+            ['suku_intro']
           );
         }
 
@@ -1785,7 +1983,8 @@
             if (state.sukuSubmode === 'quiz') {
               startSukuQuiz();
             } else {
-              speak(state.selectedCons.toLowerCase() + 'a, ' + state.selectedCons.toLowerCase() + 'i, ' + state.selectedCons.toLowerCase() + 'u', 0.9);
+              const cLow = state.selectedCons.toLowerCase();
+              speakClips(['row3_' + cLow], cLow + 'a, ' + cLow + 'i, ' + cLow + 'u', 0.9);
             }
           });
         });
@@ -1793,11 +1992,12 @@
         stage.querySelectorAll('[data-syl]').forEach(function (card) {
           card.addEventListener('click', function () {
             const syl = card.getAttribute('data-syl');
+            const sLow = syl.toLowerCase();
             if (state.sukuSubmode === 'explore') {
               sfxTap();
               card.classList.add('pulse-speak');
               setTimeout(function () { card.classList.remove('pulse-speak'); }, 320);
-              speak(syl.toLowerCase(), 0.85);
+              speakClips(['syl_' + sLow], sLow, 0.88);
               showFeedback('sukuFeedback', '🔊 Ini berbunyi: ' + syl, 'good');
             } else {
               if (!state.sukuQuizTarget) startSukuQuiz();
@@ -1805,7 +2005,7 @@
                 sfxSuccess();
                 card.classList.add('correct-glow');
                 showFeedback('sukuFeedback', '⭐ Benar sekali! Itu ' + syl + '!', 'good');
-                speak('Hebat! Itu ' + syl.toLowerCase() + '!');
+                speakClips(['hebat_suku_' + sLow], 'Hebat! Itu ' + sLow + '!');
                 awardStar();
                 setTimeout(function () {
                   if (state.screen === 'suku' && state.sukuSubmode === 'quiz') {
@@ -1814,11 +2014,15 @@
                   }
                 }, 1400);
               } else {
+                const tLow = state.sukuQuizTarget.toLowerCase();
                 sfxTryAgain();
                 card.classList.add('wrong-shake');
                 setTimeout(function () { card.classList.remove('wrong-shake'); }, 450);
                 showFeedback('sukuFeedback', 'Itu ' + syl + '. Yuk coba cari ' + state.sukuQuizTarget + ' lagi!', 'try');
-                speak('Itu ' + syl.toLowerCase() + '. Yuk coba cari ' + state.sukuQuizTarget.toLowerCase());
+                speakClips(
+                  ['conn_itu', 'syl_' + sLow, 'conn_yuk_cari', 'syl_' + tLow],
+                  'Itu ' + sLow + '. Yuk coba cari ' + tLow
+                );
               }
             }
           });
@@ -1828,14 +2032,21 @@
         if (readAllBtn) {
           readAllBtn.addEventListener('click', function () {
             sfxTap();
-            speak(syls.map(function (s) { return s.toLowerCase(); }).join(', '), 0.78);
+            speakClips(
+              ['row5_' + state.selectedCons.toLowerCase()],
+              syls.map(function (s) { return s.toLowerCase(); }).join(', '),
+              0.82
+            );
           });
         }
         const repBtn = document.getElementById('btnRepeatQuizSyl');
         if (repBtn) {
           repBtn.addEventListener('click', function () {
             if (!state.sukuQuizTarget) startSukuQuiz();
-            else speak('Mana suku kata ' + state.sukuQuizTarget.toLowerCase() + '?');
+            else {
+              const tLow = state.sukuQuizTarget.toLowerCase();
+              speakClips(['mana_suku_' + tLow], 'Mana suku kata ' + tLow + '?');
+            }
           });
         }
         const nextConsBtn = document.getElementById('btnNextQuizCons');
@@ -1869,10 +2080,15 @@
           return { id: 't' + idx, text: text, used: false };
         });
         state.wordBank = shuffle(tiles);
+        const wl = next.word.toLowerCase();
+        preloadClips(
+          ['kata_prompt_' + wl, 'word_' + wl, 'kata_success_' + wl, 'kata_retry_' + wl]
+            .concat(tiles.map(function (t) { return 'syl_' + t.text.toLowerCase(); }))
+        );
         renderKata();
         setTimeout(function () {
           if (state.screen === 'kata') {
-            speak('Ayo susun kata, ' + next.word.toLowerCase());
+            speakClips(['kata_prompt_' + wl], 'Ayo susun kata, ' + wl);
           }
         }, 260);
       }
@@ -1884,10 +2100,12 @@
           return;
         }
         const item = state.currentWord;
+        const wl = item.word.toLowerCase();
         setMascotMessage(
           'Ayo susun suku kata untuk gambar ini!',
           'Petunjuk: ' + item.hint + ' (ketuk gambar untuk mendengar katanya).',
-          false
+          false,
+          ['kata_prompt_' + wl]
         );
 
         const slotsHtml = state.wordSlots.map(function (tile, idx) {
@@ -1926,7 +2144,7 @@
 
         document.getElementById('wordPicCard').addEventListener('click', function () {
           sfxTap();
-          speak(item.word.toLowerCase(), 0.85);
+          speakClips(['word_' + wl], wl, 0.88);
         });
 
         stage.querySelectorAll('[data-tile]').forEach(function (btn) {
@@ -1941,7 +2159,8 @@
             sfxTap();
             tileObj.used = true;
             state.wordSlots[emptyIdx] = tileObj;
-            speak(tileObj.text.toLowerCase(), 0.9);
+            const tLow = tileObj.text.toLowerCase();
+            speakClips(['syl_' + tLow], tLow, 0.9);
             renderKata();
             checkWordAnswer();
           });
@@ -1978,6 +2197,7 @@
         if (state.wordSlots.indexOf(null) !== -1) return;
         const formed = state.wordSlots.map(function (t) { return t.text; }).join('');
         const target = state.currentWord.word;
+        const tLow = target.toLowerCase();
 
         if (formed === target) {
           state.wordLocked = true;
@@ -1994,17 +2214,21 @@
           });
 
           setTimeout(function () {
-            speak(state.currentWord.syls.join(' ').toLowerCase() + ', ' + target.toLowerCase() + '! Hebat!', 0.85);
+            speakClips(
+              ['kata_success_' + tLow],
+              state.currentWord.syls.join(' ').toLowerCase() + ', ' + tLow + '! Hebat!',
+              0.88
+            );
           }, 260);
 
           awardStar();
           setTimeout(function () {
             if (state.screen === 'kata') nextWordProblem();
-          }, 2200);
+          }, 2400);
         } else {
           sfxTryAgain();
           showFeedback('kataFeedback', 'Hampir benar! Ketuk kotak di atas untuk mengganti suku katanya ya.', 'try');
-          speak('Hampir benar! Yuk coba susun lagi, ' + target.toLowerCase());
+          speakClips(['kata_retry_' + tLow], 'Hampir benar! Yuk coba susun lagi, ' + tLow);
           const slotWrap = document.getElementById('answerSlots');
           if (slotWrap) {
             slotWrap.style.animation = 'wiggle 0.42s ease';
@@ -2043,10 +2267,14 @@
         };
         state.countedSet = new Set();
         state.countLocked = false;
+        const oSlug = objSlug(obj.name);
+        const toPreload = ['hitung_q_' + oSlug, 'obj_' + oSlug, 'conn_betul_ada', 'conn_pintar', 'hitung_retry'];
+        for (let k = 1; k <= Math.min(count, 25); k++) toPreload.push('num_' + k);
+        preloadClips(toPreload);
         renderHitung();
         setTimeout(function () {
           if (state.screen === 'hitung') {
-            speak('Ada berapa ' + obj.name + ' di taman? Yuk kita hitung bersama!');
+            speakClips(['hitung_q_' + oSlug], 'Ada berapa ' + obj.name + ' di taman? Yuk kita hitung bersama!');
           }
         }, 250);
       }
@@ -2058,10 +2286,12 @@
           return;
         }
         const prob = state.countProblem;
+        const oSlug = objSlug(prob.obj.name);
         setMascotMessage(
           'Ada berapa ' + prob.obj.name + ' di taman?',
           'Sentuh setiap ' + prob.obj.name + ' untuk menghitung 1, 2, 3... lalu pilih angkanya!',
-          false
+          false,
+          ['hitung_q_' + oSlug]
         );
 
         let itemsHtml = '';
@@ -2109,7 +2339,7 @@
               state.countedSet.add(idx);
               const n = state.countedSet.size;
               sfxTap();
-              speak(NUMBER_WORDS[n] || String(n), 1.0);
+              speakClips(n <= 25 ? ['num_' + n] : null, NUMBER_WORDS[n] || String(n), 0.96);
               renderHitung();
             }
           });
@@ -2124,16 +2354,19 @@
               btn.classList.add('is-correct', 'correct-glow');
               sfxSuccess();
               showFeedback('hitungFeedback', '⭐ Betul! Ada ' + prob.count + ' ' + prob.obj.name + '!', 'good');
-              speak('Betul! Ada ' + (NUMBER_WORDS[prob.count] || prob.count) + ' ' + prob.obj.name + '. Pintar sekali!');
+              speakClips(
+                prob.count <= 25 ? ['conn_betul_ada', 'num_' + prob.count, 'obj_' + oSlug, 'conn_pintar'] : null,
+                'Betul! Ada ' + (NUMBER_WORDS[prob.count] || prob.count) + ' ' + prob.obj.name + '. Pintar sekali!'
+              );
               awardStar();
               setTimeout(function () {
                 if (state.screen === 'hitung') nextCountProblem();
-              }, 1750);
+              }, 2100);
             } else {
               btn.classList.add('is-wrong', 'wrong-shake');
               sfxTryAgain();
               showFeedback('hitungFeedback', 'Belum tepat nih. Yuk sentuh lagi ' + prob.obj.name + '-nya satu per satu!', 'try');
-              speak('Yuk coba hitung lagi pelan-pelan ya!');
+              speakClips(['hitung_retry'], 'Yuk coba hitung lagi pelan-pelan ya!');
               setTimeout(function () { btn.classList.remove('is-wrong', 'wrong-shake'); }, 650);
             }
           });
@@ -2191,13 +2424,17 @@
         };
         state.mathCountedSet = new Set();
         state.mathLocked = false;
+        const qClips = mathQuestionClips(state.mathProblem);
+        const toPreload = (qClips || []).concat(answer <= 25 ? ['math_ok_' + answer] : [], ['tambah_retry']);
+        for (let k = 1; k <= Math.min(Math.max(answer, 10), 25); k++) toPreload.push('num_' + k);
+        preloadClips(toPreload);
         renderTambah();
         setTimeout(function () {
           if (state.screen === 'tambah') {
             const phrase = op === '+'
               ? (NUMBER_WORDS[a] || a) + ' ditambah ' + (NUMBER_WORDS[b] || b) + ' sama dengan berapa?'
               : (NUMBER_WORDS[a] || a) + ' dikurangi ' + (NUMBER_WORDS[b] || b) + ' sisanya berapa?';
-            speak(phrase);
+            speakClips(qClips, phrase);
           }
         }, 250);
       }
@@ -2216,7 +2453,8 @@
             ? 'Berapa jumlah semua ' + p.obj.name + ' di kedua keranjang?'
             : 'Ada ' + p.a + ' ' + p.obj.name + ', lalu diambil ' + p.b + '. Berapa sisanya?',
           'Kamu bisa mengetuk ' + p.obj.name + ' yang tersisa untuk ikut menghitung!',
-          false
+          false,
+          mathQuestionClips(p)
         );
 
         let visualHtml = '';
@@ -2300,7 +2538,7 @@
               state.mathCountedSet.add(key);
               const n = state.mathCountedSet.size;
               sfxTap();
-              speak(NUMBER_WORDS[n] || String(n), 1.0);
+              speakClips(n <= 25 ? ['num_' + n] : null, NUMBER_WORDS[n] || String(n), 0.96);
               renderTambah();
             }
           });
@@ -2317,16 +2555,19 @@
               if (eqBox) eqBox.textContent = p.answer;
               sfxSuccess();
               showFeedback('tambahFeedback', '🌟 Keren! ' + p.a + ' ' + (isAdd ? '+' : '−') + ' ' + p.b + ' = ' + p.answer + '!', 'good');
-              speak('Benar sekali! Jawabannya ' + (NUMBER_WORDS[p.answer] || p.answer) + '!');
+              speakClips(
+                p.answer <= 25 ? ['math_ok_' + p.answer] : null,
+                'Benar sekali! Jawabannya ' + (NUMBER_WORDS[p.answer] || p.answer) + '!'
+              );
               awardStar();
               setTimeout(function () {
                 if (state.screen === 'tambah') nextMathProblem();
-              }, 1800);
+              }, 2000);
             } else {
               btn.classList.add('is-wrong', 'wrong-shake');
               sfxTryAgain();
               showFeedback('tambahFeedback', 'Hampir tepat! Coba hitung gambarnya pelan-pelan ya.', 'try');
-              speak('Hampir tepat! Yuk coba hitung lagi gambarnya ya.');
+              speakClips(['tambah_retry'], 'Hampir tepat! Yuk coba hitung lagi gambarnya ya.');
               setTimeout(function () { btn.classList.remove('is-wrong', 'wrong-shake'); }, 650);
             }
           });
@@ -2346,7 +2587,8 @@
         setMascotMessage(
           'Ini Album Stiker Teman Hutanmu!',
           'Sentuh stiker yang sudah terbuka untuk mendengar cerita lucunya.',
-          false
+          false,
+          ['album_intro']
         );
 
         const cardsHtml = STICKERS.map(function (st) {
@@ -2377,7 +2619,12 @@
             const st = STICKERS.find(function (x) { return x.id === sid; });
             if (st) {
               sfxSuccess();
-              setMascotMessage(st.emoji + ' ' + st.name + ': ' + st.fact, 'Keren! Kumpulkan bintang lagi untuk membuka semua stiker.', true);
+              setMascotMessage(
+                st.emoji + ' ' + st.name + ': ' + st.fact,
+                'Keren! Kumpulkan bintang lagi untuk membuka semua stiker.',
+                true,
+                ['sticker_fact_' + st.id]
+              );
             }
           });
         });
@@ -2413,7 +2660,10 @@
         state.level = newLvl;
         saveState();
         updateLevelButtons();
-        speak(newLvl === 'tk' ? 'Level TK aktif!' : 'Level SD awal aktif!');
+        speakClips(
+          [newLvl === 'tk' ? 'level_tk' : 'level_sd'],
+          newLvl === 'tk' ? 'Level TK aktif!' : 'Level SD awal aktif!'
+        );
         goToScreen(state.screen);
       }
 
@@ -2436,21 +2686,21 @@
         btn.classList.toggle('muted', !state.audioEnabled);
         if (state.audioEnabled) {
           sfxTap();
-          speak('Suara dinyalakan!');
-        } else if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
+          speakClips(['audio_on'], 'Suara dinyalakan!');
+        } else {
+          stopSpeech();
         }
       });
 
       document.getElementById('btnRepeatVoice').addEventListener('click', function () {
         sfxTap();
-        speak(state.lastSpeech);
+        speakClips(state.lastClips, state.lastSpeech);
       });
 
       document.getElementById('mascotAvatar').addEventListener('click', function () {
         sfxTap();
         celebrateMascot();
-        speak('Halo! Aku Milo si Rubah. Kamu anak hebat, ayo kita belajar sambil bermain!');
+        speakClips(['mascot_hello'], 'Halo! Aku Milo si Rubah. Kamu anak hebat, ayo kita belajar sambil bermain!');
       });
 
       document.getElementById('btnCloseReward').addEventListener('click', function () {
