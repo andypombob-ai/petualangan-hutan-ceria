@@ -1,0 +1,18 @@
+{
+  "name": "Petualangan Hutan Ceria — Belajar Membaca & Berhitung",
+  "short_name": "Hutan Ceria",
+  "description": "Game edukasi anak usia 5-8 tahun untuk belajar membaca suku kata dan berhitung visual.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#B8E7FF",
+  "theme_color": "#52B75B",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

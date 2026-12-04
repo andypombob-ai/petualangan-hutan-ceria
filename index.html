@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan Hutan Ceria — Game Belajar Membaca & Berhitung (5–8 Tahun)</title>
+  <meta name="description" content="Game edukasi interaktif gratis di browser untuk anak TK dan SD awal usia 5–8 tahun: belajar membaca suku kata dan berhitung visual bersama teman-teman hewan hutan." />
+  <meta name="theme-color" content="#52B75B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hutan Ceria" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Nunito', 'Quicksand', 'Fredoka', 'Segoe UI Rounded', 'Hiragino Maru Gothic ProN', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #B8E7FF 0%, #DEF4FF 48%, #E4F8D2 48.2%, #BCE89C 100%);
+      color: #2B3A2E;
+      overflow-x: hidden;
+    }
+
+    .game-app {
+      --sky-top: #B8E7FF;
+      --cream: #FFFDF7;
+      --cream-soft: #FFF8E7;
+      --forest-dark: #254D32;
+      --forest-mid: #3A7D44;
+      --forest-bright: #52B75B;
+      --sun-gold: #FFB703;
+      --sun-deep: #E08E00;
+      --berry: #FF6B6B;
+      --berry-deep: #D94848;
+      --river: #2E9CCA;
+      --river-deep: #1E759C;
+      --plum: #8E63CE;
+      --plum-deep: #6C42AD;
+      --wood: #8D5524;
+      --text-main: #253629;
+      --text-muted: #58705D;
+      --shadow-soft: 0 10px 24px rgba(37, 77, 50, 0.12);
+      --shadow-btn: 0 5px 0 rgba(0, 0, 0, 0.16);
+
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      padding: 14px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Decorative Meadow Backdrop */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun-orb {
+      position: absolute;
+      top: 18px;
+      right: 6%;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFF4A3 0%, #FFD147 60%, #FFB703 100%);
+      box-shadow: 0 0 40px rgba(255, 209, 71, 0.75);
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 10px rgba(84, 154, 196, 0.12));
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 50%;
+    }
+    .cloud-1 { width: 120px; height: 40px; top: 34px; left: 7%; animation: drift 26s linear infinite; }
+    .cloud-1::before { width: 54px; height: 54px; top: -24px; left: 18px; }
+    .cloud-1::after { width: 42px; height: 42px; top: -16px; right: 20px; }
+
+    .cloud-2 { width: 96px; height: 32px; top: 96px; right: 22%; animation: drift 34s linear infinite reverse; opacity: 0.8; }
+    .cloud-2::before { width: 42px; height: 42px; top: -18px; left: 14px; }
+    .cloud-2::after { width: 34px; height: 34px; top: -12px; right: 16px; }
+
+    .hills-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 46vh;
+      min-height: 220px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    @keyframes drift {
+      0% { transform: translateX(-18px); }
+      50% { transform: translateX(26px); }
+      100% { transform: translateX(-18px); }
+    }
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+    @keyframes celebrateJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-16px) scale(1.08) rotate(-4deg); }
+      60% { transform: translateY(-4px) scale(0.98) rotate(4deg); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 253, 247, 0.94);
+      border: 3px solid #FFFFFF;
+      border-radius: 24px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: #4CB944;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 9px 14px;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #34872E;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-home:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #34872E;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--forest-dark);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-switch {
+      display: inline-flex;
+      background: #EAF4E6;
+      padding: 4px;
+      border-radius: 16px;
+      border: 2px solid #CDE5C6;
+      gap: 4px;
+    }
+
+    .level-btn {
+      border: none;
+      background: transparent;
+      color: var(--forest-dark);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .level-btn.active {
+      background: #3A7D44;
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(58, 125, 68, 0.28);
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF3C4;
+      border: 2px solid #FFD452;
+      color: #8A5300;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .star-pill:hover { transform: scale(1.04); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 2px solid #DCEAD8;
+      background: #FFFFFF;
+      color: var(--forest-dark);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CFE0CA;
+      transition: transform 0.12s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #CFE0CA;
+    }
+    .icon-btn.muted {
+      background: #F4F5F4;
+      color: #8D998F;
+    }
+
+    /* Mascot Speech Banner */
+    .mascot-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 253, 247, 0.96);
+      border: 3px solid #FFFFFF;
+      border-radius: 26px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mascot-avatar {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      cursor: pointer;
+      animation: bounceSoft 3.4s ease-in-out infinite;
+    }
+    .mascot-avatar.happy {
+      animation: celebrateJump 0.65s ease-in-out 2;
+    }
+
+    .speech-bubble {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .speech-text {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      line-height: 1.35;
+    }
+    .speech-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-speak {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: #FFB703;
+      color: #4A2B00;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #D98F00;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn-speak:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #D98F00;
+    }
+
+    /* Main Stage Card */
+    .stage-card {
+      background: rgba(255, 253, 247, 0.97);
+      border: 4px solid #FFFFFF;
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: 0 14px 32px rgba(37, 77, 50, 0.14);
+      animation: popIn 0.25s ease;
+    }
+
+    /* Home Map Grid */
+    .home-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .home-heading {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--forest-dark);
+      margin: 0;
+    }
+
+    .sticker-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #F0F9EC;
+      border: 2px solid #BFE3B4;
+      border-radius: 18px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--forest-dark);
+      cursor: pointer;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .game-tile {
+      position: relative;
+      border: none;
+      border-radius: 26px;
+      padding: 20px 18px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #FFFFFF;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .game-tile:hover { transform: translateY(-4px); }
+    .game-tile:active { transform: translateY(2px); }
+
+    .tile-suku {
+      background: linear-gradient(135deg, #FF7B54 0%, #FF5757 100%);
+      box-shadow: 0 8px 0 #C93C3C, 0 14px 24px rgba(255, 87, 87, 0.25);
+    }
+    .tile-kata {
+      background: linear-gradient(135deg, #38A3E0 0%, #247BA0 100%);
+      box-shadow: 0 8px 0 #185875, 0 14px 24px rgba(36, 123, 160, 0.25);
+    }
+    .tile-hitung {
+      background: linear-gradient(135deg, #52B75B 0%, #2E8B57 100%);
+      box-shadow: 0 8px 0 #1E633C, 0 14px 24px rgba(46, 139, 87, 0.25);
+    }
+    .tile-tambah {
+      background: linear-gradient(135deg, #FFB703 0%, #F48C06 100%);
+      box-shadow: 0 8px 0 #C46D00, 0 14px 24px rgba(244, 140, 6, 0.25);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tile-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      backdrop-filter: blur(4px);
+    }
+
+    .tile-tag {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .tile-title {
+      font-size: 21px;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .tile-desc {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.94;
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .tile-play-badge {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: var(--forest-dark);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 14px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    /* Sticker Banner on Home */
+    .album-strip {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #FFF7DA 0%, #FFEBB3 100%);
+      border: 2px solid #FFD166;
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .album-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .album-preview-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-sticker {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid #F7C948;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+    }
+    .mini-sticker.locked {
+      background: rgba(255, 255, 255, 0.55);
+      border-style: dashed;
+      color: #BBA26A;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .btn-album {
+      border: none;
+      background: #8E63CE;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 0 #6840A6;
+      cursor: pointer;
+    }
+    .btn-album:active { transform: translateY(3px); box-shadow: 0 1px 0 #6840A6; }
+
+    /* Activity Header & Mission Progress */
+    .activity-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #DCEBD7;
+    }
+
+    .activity-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--forest-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mission-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #F3FAF0;
+      border: 2px solid #CBE7C3;
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+
+    .mission-star {
+      font-size: 20px;
+      transition: transform 0.25s ease;
+    }
+    .mission-star.filled {
+      transform: scale(1.15);
+    }
+
+    /* Mode Tabs inside Syllable Board */
+    .submode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .submode-btn {
+      border: 2px solid #D5E5D0;
+      background: #FFFFFF;
+      color: var(--forest-dark);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 15px;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+    .submode-btn.active {
+      background: #FF6B57;
+      border-color: #FF6B57;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #C9412F;
+    }
+
+    /* Consonant Picker */
+    .consonant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .cons-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 11px;
+      border-radius: 14px;
+      border: 2px solid #D9E8D4;
+      background: #FFFFFF;
+      color: var(--forest-dark);
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CBDCC6;
+      transition: all 0.12s ease;
+    }
+    .cons-btn.active {
+      background: #2E9CCA;
+      border-color: #2E9CCA;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #1C7094;
+      transform: translateY(-2px);
+    }
+
+    /* Big Syllable Cards */
+    .syllable-cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+
+    .syl-card {
+      border: none;
+      border-radius: 24px;
+      padding: 22px 8px;
+      color: #FFFFFF;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .syl-card:hover { transform: translateY(-4px); }
+    .syl-card:active { transform: translateY(3px); }
+    .syl-card small {
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    .syl-c0 { background: linear-gradient(160deg, #FF756B, #E84A4A); box-shadow: 0 7px 0 #B83131; }
+    .syl-c1 { background: linear-gradient(160deg, #FFB703, #EB8F00); box-shadow: 0 7px 0 #B56C00; }
+    .syl-c2 { background: linear-gradient(160deg, #4CC466, #2D9A47); box-shadow: 0 7px 0 #1E6E31; }
+    .syl-c3 { background: linear-gradient(160deg, #3FA7E3, #237BB3); box-shadow: 0 7px 0 #16557D; }
+    .syl-c4 { background: linear-gradient(160deg, #9C72DE, #7448BD); box-shadow: 0 7px 0 #522E8C; }
+
+    .syl-card.pulse-speak {
+      transform: scale(1.08);
+      filter: brightness(1.07);
+    }
+    .syl-card.wrong-shake, .choice-btn.wrong-shake {
+      animation: wiggle 0.42s ease;
+    }
+    .syl-card.correct-glow, .choice-btn.correct-glow {
+      animation: celebrateJump 0.55s ease;
+    }
+
+    /* Word Builder Stage */
+    .word-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .picture-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #F4FBFF 0%, #FFFDF5 100%);
+      border: 3px solid #D9ECF7;
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .picture-art {
+      font-size: 84px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.1));
+      transition: transform 0.2s ease;
+    }
+    .picture-card:hover .picture-art { transform: scale(1.06); }
+
+    .picture-clue {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .answer-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      min-height: 68px;
+    }
+
+    .slot-box {
+      min-width: 84px;
+      height: 66px;
+      padding: 0 16px;
+      border-radius: 20px;
+      border: 3px dashed #A9C7A3;
+      background: #F5FBF3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--forest-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .slot-box.filled {
+      border-style: solid;
+      border-color: transparent;
+      color: #FFFFFF;
+      animation: popIn 0.18s ease;
+    }
+    .slot-color-0 { background: #FF6B57; box-shadow: 0 5px 0 #C4402E; }
+    .slot-color-1 { background: #2E9CCA; box-shadow: 0 5px 0 #1B6F93; }
+    .slot-color-2 { background: #52B75B; box-shadow: 0 5px 0 #318038; }
+    .slot-color-3 { background: #8E63CE; box-shadow: 0 5px 0 #623C9C; }
+
+    .slot-box.reading-now {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 6px rgba(255, 183, 3, 0.45);
+    }
+
+    .tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 560px;
+    }
+
+    .bank-tile {
+      min-width: 84px;
+      height: 62px;
+      padding: 0 18px;
+      border: 3px solid #FFD166;
+      background: #FFF9E6;
+      color: #6B3F00;
+      border-radius: 20px;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #E0A82E;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .bank-tile:hover { transform: translateY(-3px); }
+    .bank-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #E0A82E; }
+    .bank-tile.used {
+      opacity: 0.25;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    /* Counting & Math Visual Stage */
+    .math-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .counting-garden {
+      width: 100%;
+      background: linear-gradient(180deg, #F3FCEE 0%, #E3F6D8 100%);
+      border: 3px solid #BFE3B4;
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tap-tip {
+      font-size: 13px;
+      font-weight: 800;
+      color: #3A6B40;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .objects-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 540px;
+    }
+
+    .count-item {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      border: 3px solid #FFFFFF;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      cursor: pointer;
+      box-shadow: 0 5px 10px rgba(46, 107, 57, 0.12);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .count-item:hover { transform: scale(1.08); }
+    .count-item.counted {
+      background: #FFF6CC;
+      border-color: #FFB703;
+      transform: scale(1.06);
+    }
+    .count-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FF6B57;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      animation: popIn 0.2s ease;
+    }
+
+    /* Addition & Subtraction Visuals */
+    .equation-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--forest-dark);
+      background: #FFF8E3;
+      border: 3px solid #FFD452;
+      padding: 10px 24px;
+      border-radius: 22px;
+    }
+    .eq-op { color: #FF6B57; }
+    .eq-q {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 3px dashed #FFB703;
+      color: #D98F00;
+      padding: 0 10px;
+    }
+
+    .baskets-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .basket-box {
+      flex: 1;
+      min-width: 180px;
+      max-width: 300px;
+      background: #FFFFFF;
+      border: 3px solid #DCEAD8;
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .basket-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .basket-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-obj {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #F6FBF4;
+      border: 2px solid #DDF0D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .mini-obj.counted {
+      background: #FFF4C2;
+      border-color: #FFB703;
+    }
+    .mini-obj.removed {
+      opacity: 0.34;
+      background: #FFF0F0;
+      border-color: #FFBBBB;
+      cursor: default;
+    }
+    .mini-obj.removed::after {
+      content: '✕';
+      position: absolute;
+      font-size: 24px;
+      font-weight: 900;
+      color: #E53935;
+    }
+
+    .big-op-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #FF6B57;
+      color: #FFFFFF;
+      font-size: 32px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 #C4402E;
+      flex-shrink: 0;
+    }
+
+    /* Choice Buttons */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .choice-btn {
+      border: none;
+      border-radius: 22px;
+      padding: 18px 10px;
+      background: linear-gradient(180deg, #3FA7E3 0%, #2580B8 100%);
+      color: #FFFFFF;
+      font-size: 32px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #195C87;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .choice-btn:hover { transform: translateY(-3px); }
+    .choice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #195C87; }
+    .choice-btn.is-correct {
+      background: linear-gradient(180deg, #52C462 0%, #2E993E 100%);
+      box-shadow: 0 7px 0 #1D6E29;
+    }
+    .choice-btn.is-wrong {
+      background: linear-gradient(180deg, #FF8E8E 0%, #E05858 100%);
+      box-shadow: 0 7px 0 #A83636;
+    }
+
+    /* Action Footer Row */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: #4CB944;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 12px 22px;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 #31822B;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #31822B; }
+
+    .btn-secondary {
+      border: 2px solid #CDE0C8;
+      background: #FFFFFF;
+      color: var(--forest-dark);
+      font-weight: 800;
+      font-size: 15px;
+      padding: 10px 18px;
+      border-radius: 18px;
+      box-shadow: 0 4px 0 #C5D8C0;
+      cursor: pointer;
+    }
+    .btn-secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 #C5D8C0; }
+
+    /* Feedback Banner */
+    .feedback-pill {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .feedback-pill.show { opacity: 1; }
+    .feedback-pill.good { background: #E3F9E5; color: #1B6B27; border: 2px solid #82D98E; }
+    .feedback-pill.try { background: #FFF2E0; color: #9C5200; border: 2px solid #FFC978; }
+
+    /* Sticker Album Screen */
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sticker-card {
+      background: #FFFFFF;
+      border: 3px solid #E3EEDB;
+      border-radius: 22px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .sticker-card.unlocked {
+      background: linear-gradient(180deg, #FFFDF4 0%, #FFF4D2 100%);
+      border-color: #FFD166;
+      box-shadow: 0 6px 14px rgba(244, 162, 38, 0.15);
+    }
+    .sticker-card.unlocked:hover { transform: translateY(-4px) scale(1.03); }
+    .sticker-card.locked {
+      background: #F4F7F3;
+      border-style: dashed;
+      cursor: default;
+      opacity: 0.72;
+    }
+    .sticker-emoji { font-size: 46px; line-height: 1.1; }
+    .sticker-card.locked .sticker-emoji { filter: grayscale(1) opacity(0.35); }
+    .sticker-name { font-size: 14px; font-weight: 900; color: var(--forest-dark); }
+    .sticker-req { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+    /* Modal (Sticker Reward & Parent Guide) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 48, 30, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFDF7;
+      border: 4px solid #FFFFFF;
+      border-radius: 30px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+      animation: popIn 0.25s ease;
+    }
+    .modal-box h3 {
+      margin: 8px 0;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--forest-dark);
+    }
+    .modal-box p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .parent-list {
+      text-align: left;
+      background: #F4FAF1;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin: 12px 0 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--forest-dark);
+      line-height: 1.55;
+    }
+    .parent-list li { margin-bottom: 6px; }
+
+    /* Confetti Layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      font-size: 24px;
+      animation: confettiFall 1.35s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(0.7); opacity: 1; }
+      100% { transform: translateY(75vh) rotate(320deg) scale(1.1); opacity: 0; }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 680px) {
+      .game-app { padding: 10px 10px 28px; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .syllable-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .syl-card { font-size: 26px; padding: 18px 6px; }
+      .choices-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mascot-avatar { width: 58px; height: 58px; }
+      .speech-text { font-size: 15px; }
+      .equation-banner { font-size: 30px; }
+      .brand-title { font-size: 16px; }
+      .stage-card { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-app" id="gameApp">
+    <!-- Scenic Meadow Background -->
+    <div class="bg-decor" aria-hidden="true">
+      <div class="sun-orb"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <svg class="hills-svg" viewBox="0 0 1440 360" preserveAspectRatio="none">
+        <path fill="#C8EEB0" d="M0,170 C240,90 480,230 760,155 C1040,80 1260,180 1440,130 L1440,360 L0,360 Z"></path>
+        <path fill="#A6DF87" d="M0,235 C300,175 560,295 920,210 C1180,150 1320,235 1440,215 L1440,360 L0,360 Z"></path>
+        <path fill="#8AD06A" d="M0,295 C380,255 760,335 1120,275 C1280,250 1380,285 1440,295 L1440,360 L0,360 Z"></path>
+      </svg>
+    </div>
+
+    <div class="confetti-layer" id="confettiLayer"></div>
+
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="brand-group">
+          <button class="btn-home" id="btnHome" type="button" title="Kembali ke Peta Hutan">🏡 Peta</button>
+          <div>
+            <div class="brand-title">Petualangan Hutan Ceria</div>
+            <div class="brand-sub">Belajar Membaca &amp; Berhitung</div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="level-switch" role="group" aria-label="Pilih tingkat usia">
+            <button class="level-btn active" id="lvlTk" type="button">🌱 TK (5–6 thn)</button>
+            <button class="level-btn" id="lvlSd" type="button">🌟 SD (7–8 thn)</button>
+          </div>
+          <button class="star-pill" id="btnStarAlbum" type="button" title="Lihat Album Stiker">
+            ⭐ <span id="starCount">0</span>
+          </button>
+          <button class="icon-btn" id="btnAudioToggle" type="button" title="Matikan/Nyalakan Suara">🔊</button>
+          <button class="icon-btn" id="btnParentInfo" type="button" title="Panduan Orang Tua">ℹ️</button>
+        </div>
+      </header>
+
+      <!-- Friendly Animal Mascot Guide -->
+      <section class="mascot-bar" aria-live="polite">
+        <div class="mascot-avatar" id="mascotAvatar" title="Sentuh Milo si Rubah!">
+          <!-- Custom SVG Cute Forest Fox Mascot (Milo) -->
+          <svg viewBox="0 0 120 120" width="100%" height="100%">
+            <circle cx="60" cy="60" r="56" fill="#E9F8E3" stroke="#9AD68B" stroke-width="4" />
+            <!-- Ears -->
+            <polygon points="24,52 34,16 54,40" fill="#F27A24" />
+            <polygon points="31,45 36,24 47,39" fill="#FFD3A8" />
+            <polygon points="96,52 86,16 66,40" fill="#F27A24" />
+            <polygon points="89,45 84,24 73,39" fill="#FFD3A8" />
+            <!-- Head -->
+            <ellipse cx="60" cy="67" rx="38" ry="33" fill="#F27A24" />
+            <!-- White Cheeks -->
+            <path d="M23,67 Q40,62 60,84 Q80,62 97,67 Q95,97 60,100 Q25,97 23,67 Z" fill="#FFF7EB" />
+            <!-- Eyes -->
+            <circle cx="45" cy="62" r="5.5" fill="#2A2018" />
+            <circle cx="43.5" cy="60" r="2" fill="#FFFFFF" />
+            <circle cx="75" cy="62" r="5.5" fill="#2A2018" />
+            <circle cx="73.5" cy="60" r="2" fill="#FFFFFF" />
+            <!-- Rosy cheeks -->
+            <ellipse cx="35" cy="74" rx="5.5" ry="3.2" fill="#FF9E9E" opacity="0.65" />
+            <ellipse cx="85" cy="74" rx="5.5" ry="3.2" fill="#FF9E9E" opacity="0.65" />
+            <!-- Nose & Happy Smile -->
+            <ellipse cx="60" cy="74" rx="5.5" ry="4" fill="#2A2018" />
+            <path d="M51,82 Q60,91 69,82" fill="none" stroke="#2A2018" stroke-width="3.2" stroke-linecap="round" />
+            <!-- Leaf Hat Accent -->
+            <path d="M58,34 Q67,18 78,26 Q71,38 58,34 Z" fill="#4CB944" />
+          </svg>
+        </div>
+
+        <div class="speech-bubble">
+          <div>
+            <div class="speech-text" id="mascotText">Halo teman kecil! Aku Milo si Rubah. Yuk pilih petualangan hari ini!</div>
+            <div class="speech-hint" id="mascotHint">Sentuh salah satu kartu warna-warni di bawah untuk mulai bermain.</div>
+          </div>
+          <button class="btn-speak" id="btnRepeatVoice" type="button">🔊 Dengar</button>
+        </div>
+      </section>
+
+      <!-- Dynamic Game Content -->
+      <main class="stage-card" id="stageContainer"></main>
+    </div>
+  </div>
+
+  <!-- Reward Modal -->
+  <div class="modal-backdrop" id="rewardModal">
+    <div class="modal-box">
+      <div style="font-size: 72px; line-height: 1.1;" id="rewardEmoji">🦊</div>
+      <h3 id="rewardTitle">Hore! Stiker Baru Terbuka!</h3>
+      <p id="rewardDesc">Kamu hebat sekali! Kumpulkan bintang lagi untuk membuka teman hutan lainnya.</p>
+      <button class="btn-primary" id="btnCloseReward" type="button">🎉 Lanjut Main!</button>
+    </div>
+  </div>
+
+  <!-- Parent Info Modal -->
+  <div class="modal-backdrop" id="parentModal">
+    <div class="modal-box">
+      <div style="font-size: 46px;">🌿</div>
+      <h3>Panduan Orang Tua &amp; Guru</h3>
+      <p>Game ini 100% gratis, berjalan langsung di browser, bebas iklan, dan dirancang khusus untuk anak usia 5–8 tahun.</p>
+      <ul class="parent-list">
+        <li><strong>Level TK (5–6 thn):</strong> Membaca 2 suku kata terbuka (BO-LA, BU-KU), menghitung 1–10, tambah &amp; kurang visual ≤ 10.</li>
+        <li><strong>Level SD Awal (7–8 thn):</strong> Suku kata 3 bagian &amp; bunyi <code>ng/ny</code> (BU-NGA, KE-LIN-CI), berhitung sampai 20.</li>
+        <li><strong>Audio Bahasa Indonesia:</strong> Memakai suara bawaan browser (Web Speech API) tanpa kuota berbayar.</li>
+        <li><strong>Tanpa Hukuman:</strong> Anak selalu didorong mencoba lagi dengan lembut sambil mengoleksi 12 stiker hewan hutan.</li>
+      </ul>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-secondary" id="btnResetProgress" type="button">🔄 Reset Bintang</button>
+        <button class="btn-primary" id="btnCloseParent" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================
+         DATA KURIKULUM (TK & SD)
+      ======================== */
+      const CONSONANTS_TK = ['B', 'C', 'D', 'G', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T'];
+      const CONSONANTS_SD = ['B', 'C', 'D', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'W', 'NG', 'NY'];
+      const VOWELS = ['A', 'I', 'U', 'E', 'O'];
+
+      const WORDS_TK = [
+        { word: 'BOLA', syls: ['BO', 'LA'], art: '⚽', hint: 'Mainan bulat yang ditendang', distract: ['BA', 'LU'] },
+        { word: 'BUKU', syls: ['BU', 'KU'], art: '📖', hint: 'Dibaca untuk belajar', distract: ['BO', 'KA'] },
+        { word: 'KUDA', syls: ['KU', 'DA'], art: '🐴', hint: 'Hewan yang berlari kencang', distract: ['KA', 'DU'] },
+        { word: 'ROTI', syls: ['RO', 'TI'], art: '🍞', hint: 'Makanan lembut untuk sarapan', distract: ['RA', 'TU'] },
+        { word: 'TOPI', syls: ['TO', 'PI'], art: '🧢', hint: 'Dipakai di kepala saat panas', distract: ['TA', 'PU'] },
+        { word: 'SUSU', syls: ['SU', 'SU'], art: '🥛', hint: 'Minuman putih yang menyehatkan', distract: ['SA', 'SI'] },
+        { word: 'DADU', syls: ['DA', 'DU'], art: '🎲', hint: 'Kotak kecil bertitik angka', distract: ['DI', 'DO'] },
+        { word: 'BAJU', syls: ['BA', 'JU'], art: '👕', hint: 'Pakaian yang kita kenakan', distract: ['BU', 'JA'] },
+        { word: 'MATA', syls: ['MA', 'TA'], art: '👀', hint: 'Untuk melihat indahnya alam', distract: ['MI', 'TU'] },
+        { word: 'GIGI', syls: ['GI', 'GI'], art: '🦷', hint: 'Disikat supaya bersih dan sehat', distract: ['GA', 'GU'] },
+        { word: 'KAKI', syls: ['KA', 'KI'], art: '🦶', hint: 'Untuk berjalan dan melompat', distract: ['KU', 'KE'] },
+        { word: 'PALU', syls: ['PA', 'LU'], art: '🔨', hint: 'Alat tukang untuk memukul paku', distract: ['PI', 'LA'] },
+        { word: 'MADU', syls: ['MA', 'DU'], art: '🍯', hint: 'Cairan manis dari lebah', distract: ['MU', 'DA'] },
+        { word: 'SAPI', syls: ['SA', 'PI'], art: '🐄', hint: 'Hewan ternak penghasil susu', distract: ['SU', 'PA'] }
+      ];
+
+      const WORDS_SD = [
+        { word: 'BUNGA', syls: ['BU', 'NGA'], art: '🌸', hint: 'Tumbuh harum dan indah di taman', distract: ['BA', 'NGI'] },
+        { word: 'KELINCI', syls: ['KE', 'LIN', 'CI'], art: '🐰', hint: 'Hewan bertelinga panjang suka wortel', distract: ['KA', 'CU'] },
+        { word: 'PELANGI', syls: ['PE', 'LA', 'NGI'], art: '🌈', hint: 'Berwarna-warni setelah hujan', distract: ['PA', 'NGA'] },
+        { word: 'SEPATU', syls: ['SE', 'PA', 'TU'], art: '👟', hint: 'Dipakai di kaki saat ke sekolah', distract: ['SA', 'TI'] },
+        { word: 'JERAPAH', syls: ['JE', 'RA', 'PAH'], art: '🦒', hint: 'Hewan berleher sangat panjang', distract: ['JA', 'PUH'] },
+        { word: 'PERAHU', syls: ['PE', 'RA', 'HU'], art: '⛵', hint: 'Berlayar di atas air', distract: ['PU', 'HA'] },
+        { word: 'KERETA', syls: ['KE', 'RE', 'TA'], art: '🚂', hint: 'Kendaraan panjang berjalan di rel', distract: ['KA', 'TU'] },
+        { word: 'SEPEDA', syls: ['SE', 'PE', 'DA'], art: '🚲', hint: 'Kendaraan roda dua yang dikayuh', distract: ['SI', 'DU'] },
+        { word: 'PISANG', syls: ['PI', 'SANG'], art: '🍌', hint: 'Buah kuning kesukaan monyet', distract: ['PA', 'SUNG'] },
+        { word: 'KUCING', syls: ['KU', 'CING'], art: '🐱', hint: 'Hewan lucu yang bersuara meong', distract: ['KA', 'CANG'] },
+        { word: 'PENYU', syls: ['PE', 'NYU'], art: '🐢', hint: 'Kura-kura laut yang pandai berenang', distract: ['PA', 'NYA'] },
+        { word: 'BINTANG', syls: ['BIN', 'TANG'], art: '⭐', hint: 'Berkelip indah di langit malam', distract: ['BAN', 'TING'] },
+        { word: 'GUNUNG', syls: ['GU', 'NUNG'], art: '⛰️', hint: 'Dataran sangat tinggi menjulang', distract: ['GA', 'NING'] },
+        { word: 'BERUANG', syls: ['BE', 'RU', 'ANG'], art: '🐻', hint: 'Hewan hutan besar yang suka madu', distract: ['BA', 'ING'] }
+      ];
+
+      const COUNT_OBJECTS = [
+        { emoji: '🍎', name: 'apel' },
+        { emoji: '🍓', name: 'stroberi' },
+        { emoji: '🥕', name: 'wortel' },
+        { emoji: '🍌', name: 'pisang' },
+        { emoji: '🦋', name: 'kupu-kupu' },
+        { emoji: '🐝', name: 'lebah' },
+        { emoji: '🌻', name: 'bunga matahari' },
+        { emoji: '🍄', name: 'jamur' },
+        { emoji: '🐸', name: 'katak' },
+        { emoji: '🐥', name: 'anak ayam' }
+      ];
+
+      const STICKERS = [
+        { id: 'fox', emoji: '🦊', name: 'Rubah Milo', req: 3, fact: 'Rubah pintar melompat dan punya telinga tajam!' },
+        { id: 'bunny', emoji: '🐰', name: 'Kelinci Lala', req: 6, fact: 'Kelinci suka sekali makan wortel renyah!' },
+        { id: 'bear', emoji: '🐻', name: 'Beruang Kiko', req: 10, fact: 'Beruang suka madu manis dari lebah hutan!' },
+        { id: 'owl', emoji: '🦉', name: 'Burung Hantu', req: 14, fact: 'Burung hantu bisa melihat jelas di malam hari!' },
+        { id: 'deer', emoji: '🦌', name: 'Rusa Riri', req: 18, fact: 'Rusa berlari sangat cepat di padang rumput!' },
+        { id: 'hedgehog', emoji: '🦔', name: 'Landak Dodo', req: 22, fact: 'Landak menggulung seperti bola saat malu!' },
+        { id: 'squirrel', emoji: '🐿️', name: 'Tupai Tutu', req: 26, fact: 'Tupai rajin menyimpan kacang di pohon!' },
+        { id: 'frog', emoji: '🐸', name: 'Katak Koko', req: 30, fact: 'Katak pandai berenang dan melompat jauh!' },
+        { id: 'butterfly', emoji: '🦋', name: 'Kupu-kupu', req: 35, fact: 'Kupu-kupu membantu bunga mekar indah!' },
+        { id: 'turtle', emoji: '🐢', name: 'Kura-kura', req: 40, fact: 'Kura-kura membawa rumahnya di punggung!' },
+        { id: 'panda', emoji: '🐼', name: 'Panda Pipo', req: 46, fact: 'Panda sangat menyukai daun bambu segar!' },
+        { id: 'elephant', emoji: '🐘', name: 'Gajah Gogo', req: 52, fact: 'Gajah punya belalai panjang dan ingatan hebat!' }
+      ];
+
+      const NUMBER_WORDS = [
+        'nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh',
+        'sebelas', 'dua belas', 'tiga belas', 'empat belas', 'lima belas', 'enam belas', 'tujuh belas',
+        'delapan belas', 'sembilan belas', 'dua puluh', 'dua puluh satu', 'dua puluh dua', 'dua puluh tiga',
+        'dua puluh empat', 'dua puluh lima'
+      ];
+
+      /* ========================
+         STATE & PERSISTENCE
+      ======================== */
+      const STORAGE_KEY = 'petualangan_hutan_ceria_v1';
+      let state = {
+        level: 'tk', // 'tk' | 'sd'
+        screen: 'home', // 'home' | 'suku' | 'kata' | 'hitung' | 'tambah' | 'album'
+        stars: 0,
+        unlockedStickers: [],
+        audioEnabled: true,
+        missionProgress: 0,
+        lastSpeech: 'Halo teman kecil! Aku Milo si Rubah. Yuk pilih petualangan hari ini!',
+        // Suku kata state
+        sukuSubmode: 'explore', // 'explore' | 'quiz'
+        selectedCons: 'B',
+        sukuQuizTarget: null,
+        // Word builder state
+        currentWord: null,
+        wordBank: [],
+        wordSlots: [],
+        wordLocked: false,
+        // Counting state
+        countProblem: null,
+        countedSet: new Set(),
+        countLocked: false,
+        // Math add/sub state
+        mathProblem: null,
+        mathCountedSet: new Set(),
+        mathLocked: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.stars === 'number') state.stars = parsed.stars;
+            if (Array.isArray(parsed.unlockedStickers)) state.unlockedStickers = parsed.unlockedStickers;
+            if (parsed.level === 'tk' || parsed.level === 'sd') state.level = parsed.level;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            stars: state.stars,
+            unlockedStickers: state.unlockedStickers,
+            level: state.level
+          }));
+        } catch (e) {}
+      }
+
+      /* ========================
+         AUDIO ENGINE (100% FREE)
+      ======================== */
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        if (!state.audioEnabled) return;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + (delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (e) {}
+      }
+
+      function sfxTap() {
+        playTone(540, 0.09, 'sine', 0.13, 0);
+      }
+
+      function sfxSuccess() {
+        playTone(523.25, 0.14, 'triangle', 0.18, 0);
+        playTone(659.25, 0.14, 'triangle', 0.18, 0.1);
+        playTone(783.99, 0.22, 'triangle', 0.2, 0.2);
+        playTone(1046.5, 0.3, 'sine', 0.18, 0.32);
+      }
+
+      function sfxTryAgain() {
+        playTone(300, 0.16, 'sine', 0.14, 0);
+        playTone(250, 0.2, 'sine', 0.12, 0.12);
+      }
+
+      function sfxFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+        notes.forEach(function (n, idx) {
+          playTone(n, idx === notes.length - 1 ? 0.45 : 0.16, 'triangle', 0.2, times[idx]);
+        });
+      }
+
+      function speak(text, rateOverride) {
+        state.lastSpeech = text;
+        if (!state.audioEnabled) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(String(text).toLowerCase());
+          utter.lang = 'id-ID';
+          utter.rate = rateOverride || 0.88;
+          utter.pitch = 1.12;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const idVoice = voices.find(function (v) { return (v.lang || '').toLowerCase().indexOf('id') === 0; });
+          if (idVoice) utter.voice = idVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      /* ========================
+         REWARDS & CONFETTI
+      ======================== */
+      function spawnConfetti() {
+        const layer = document.getElementById('confettiLayer');
+        const icons = ['⭐', '🌟', '🎉', '🍀', '🌸', '✨'];
+        for (let i = 0; i < 18; i++) {
+          const el = document.createElement('span');
+          el.className = 'confetti-piece';
+          el.textContent = icons[Math.floor(Math.random() * icons.length)];
+          el.style.left = (8 + Math.random() * 84) + '%';
+          el.style.top = (-10 - Math.random() * 20) + 'px';
+          el.style.animationDelay = (Math.random() * 0.28) + 's';
+          layer.appendChild(el);
+          setTimeout(function () { el.remove(); }, 1700);
+        }
+      }
+
+      function celebrateMascot() {
+        const av = document.getElementById('mascotAvatar');
+        av.classList.remove('happy');
+        void av.offsetWidth;
+        av.classList.add('happy');
+        setTimeout(function () { av.classList.remove('happy'); }, 1400);
+      }
+
+      function setMascotMessage(text, hint, shouldSpeak) {
+        document.getElementById('mascotText').textContent = text;
+        document.getElementById('mascotHint').textContent = hint || '';
+        state.lastSpeech = text;
+        if (shouldSpeak) speak(text);
+      }
+
+      function awardStar() {
+        state.stars += 1;
+        state.missionProgress = (state.missionProgress + 1) % 5;
+        document.getElementById('starCount').textContent = state.stars;
+        celebrateMascot();
+        spawnConfetti();
+
+        // Check newly unlocked stickers
+        let newlyUnlocked = null;
+        STICKERS.forEach(function (st) {
+          if (state.stars >= st.req && state.unlockedStickers.indexOf(st.id) === -1) {
+            state.unlockedStickers.push(st.id);
+            newlyUnlocked = st;
+          }
+        });
+        saveState();
+
+        if (newlyUnlocked) {
+          setTimeout(function () {
+            sfxFanfare();
+            document.getElementById('rewardEmoji').textContent = newlyUnlocked.emoji;
+            document.getElementById('rewardTitle').textContent = 'Stiker Baru: ' + newlyUnlocked.name + '!';
+            document.getElementById('rewardDesc').textContent = newlyUnlocked.fact;
+            document.getElementById('rewardModal').classList.add('open');
+            speak('Hore! Kamu mendapat stiker baru, ' + newlyUnlocked.name + '. ' + newlyUnlocked.fact);
+          }, 750);
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function missionTrackHtml() {
+        let html = '<div class="mission-track" title="Kumpulkan bintang!">';
+        for (let i = 0; i < 5; i++) {
+          const filled = i < state.missionProgress;
+          html += '<span class="mission-star ' + (filled ? 'filled' : '') + '">' + (filled ? '⭐' : '☆') + '</span>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      /* ========================
+         SCREEN 0: HOME MAP
+      ======================== */
+      function renderHome() {
+        state.screen = 'home';
+        const lvlLabel = state.level === 'tk' ? 'Level TK (5–6 Tahun)' : 'Level SD Awal (7–8 Tahun)';
+        setMascotMessage(
+          'Halo teman kecil! Aku Milo si Rubah. Mau belajar apa hari ini?',
+          'Sedang aktif: ' + lvlLabel + ' — pilih salah satu permainan seru di bawah!',
+          false
+        );
+
+        const unlockedCount = state.unlockedStickers.length;
+        const previewStickers = STICKERS.slice(0, 6).map(function (st) {
+          const isUnlocked = state.unlockedStickers.indexOf(st.id) !== -1;
+          return '<div class="mini-sticker ' + (isUnlocked ? '' : 'locked') + '" title="' + st.name + '">' +
+            (isUnlocked ? st.emoji : '?') + '</div>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="home-header">' +
+            '<h1 class="home-heading">🌳 Peta Petualangan Hutan</h1>' +
+            '<button class="sticker-progress-pill" id="homeAlbumPill" type="button">' +
+              '🏅 Stiker Hewan: ' + unlockedCount + ' / ' + STICKERS.length +
+            '</button>' +
+          '</div>' +
+
+          '<div class="menu-grid">' +
+            '<button class="game-tile tile-suku" data-go="suku" type="button">' +
+              '<div class="tile-top">' +
+                '<div class="tile-icon">🔤</div>' +
+                '<span class="tile-tag">MEMBACA 1</span>' +
+              '</div>' +
+              '<h2 class="tile-title">Papan Suku Kata</h2>' +
+              '<p class="tile-desc">Kenali bunyi BA-BI-BU-BE-BO tanpa mengeja, lalu main tebak suara!</p>' +
+              '<span class="tile-play-badge">▶ Ayo Main</span>' +
+            '</button>' +
+
+            '<button class="game-tile tile-kata" data-go="kata" type="button">' +
+              '<div class="tile-top">' +
+                '<div class="tile-icon">🧩</div>' +
+                '<span class="tile-tag">MEMBACA 2</span>' +
+              '</div>' +
+              '<h2 class="tile-title">Susun Kata Hutan</h2>' +
+              '<p class="tile-desc">' + (state.level === 'tk'
+                ? 'Rangkai 2 suku kata jadi nama benda & hewan lucu (BO-LA, BU-KU).'
+                : 'Rangkai 3 suku kata & bunyi ng/ny (BU-NGA, KE-LIN-CI, PE-LA-NGI).') + '</p>' +
+              '<span class="tile-play-badge">▶ Ayo Main</span>' +
+            '</button>' +
+
+            '<button class="game-tile tile-hitung" data-go="hitung" type="button">' +
+              '<div class="tile-top">' +
+                '<div class="tile-icon">🍓</div>' +
+                '<span class="tile-tag">BERHITUNG 1</span>' +
+              '</div>' +
+              '<h2 class="tile-title">Hitung Buah &amp; Hewan</h2>' +
+              '<p class="tile-desc">' + (state.level === 'tk'
+                ? 'Sentuh satu per satu buah di taman untuk belajar menghitung 1–10!'
+                : 'Hitung benda sampai 20 dengan suara hitungan interaktif!') + '</p>' +
+              '<span class="tile-play-badge">▶ Ayo Main</span>' +
+            '</button>' +
+
+            '<button class="game-tile tile-tambah" data-go="tambah" type="button">' +
+              '<div class="tile-top">' +
+                '<div class="tile-icon">🧺</div>' +
+                '<span class="tile-tag">BERHITUNG 2</span>' +
+              '</div>' +
+              '<h2 class="tile-title">Tambah &amp; Kurang Keranjang</h2>' +
+              '<p class="tile-desc">' + (state.level === 'tk'
+                ? 'Belajar tambah (+) dan kurang (−) sampai 10 dengan gambar nyata!'
+                : 'Tantangan tambah (+) dan kurang (−) visual sampai 20!') + '</p>' +
+              '<span class="tile-play-badge">▶ Ayo Main</span>' +
+            '</button>' +
+          '</div>' +
+
+          '<div class="album-strip">' +
+            '<div class="album-strip-left">' +
+              '<div class="album-preview-dots">' + previewStickers + '</div>' +
+              '<div>' +
+                '<div style="font-weight:900; color:#5C3D00; font-size:15px;">Album Stiker Teman Hutan</div>' +
+                '<div style="font-weight:700; color:#8A6318; font-size:13px;">Kumpulkan bintang untuk membuka 12 hewan lucu!</div>' +
+              '</div>' +
+            '</div>' +
+            '<button class="btn-album" id="btnGoAlbum" type="button">📒 Buka Album</button>' +
+          '</div>';
+
+        stage.querySelectorAll('[data-go]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            sfxTap();
+            goToScreen(btn.getAttribute('data-go'));
+          });
+        });
+        document.getElementById('btnGoAlbum').addEventListener('click', function () { sfxTap(); renderAlbum(); });
+        document.getElementById('homeAlbumPill').addEventListener('click', function () { sfxTap(); renderAlbum(); });
+      }
+
+      /* ========================
+         SCREEN 1: PAPAN SUKU KATA
+      ======================== */
+      function getConsonantsForLevel() {
+        return state.level === 'tk' ? CONSONANTS_TK : CONSONANTS_SD;
+      }
+
+      function startSukuQuiz() {
+        const syls = VOWELS.map(function (v) { return state.selectedCons + v; });
+        state.sukuQuizTarget = pickRandom(syls);
+        setMascotMessage(
+          'Coba ketuk suku kata: "' + state.sukuQuizTarget + '"!',
+          'Tekan tombol Dengar jika ingin mendengar ulang bunyinya.',
+          false
+        );
+        speak('Mana suku kata ' + state.sukuQuizTarget.toLowerCase() + '?');
+      }
+
+      function renderSuku() {
+        state.screen = 'suku';
+        const consList = getConsonantsForLevel();
+        if (consList.indexOf(state.selectedCons) === -1) {
+          state.selectedCons = 'B';
+        }
+        const syls = VOWELS.map(function (v) { return state.selectedCons + v; });
+
+        if (state.sukuSubmode === 'explore') {
+          setMascotMessage(
+            'Ketuk kartu warna-warni untuk mendengar bunyi suku katanya!',
+            'Pilih huruf di atas, lalu dengarkan ' + syls.join(' - ') + '.',
+            false
+          );
+        }
+
+        const consHtml = consList.map(function (c) {
+          return '<button class="cons-btn ' + (c === state.selectedCons ? 'active' : '') + '" data-cons="' + c + '" type="button">' + c + '</button>';
+        }).join('');
+
+        const cardsHtml = syls.map(function (syl, idx) {
+          return '<button class="syl-card syl-c' + idx + '" data-syl="' + syl + '" type="button">' +
+            '<span>' + syl + '</span>' +
+            '<small>🔊 ' + syl.toLowerCase() + '</small>' +
+          '</button>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">🔤 Papan Suku Kata</div>' +
+            missionTrackHtml() +
+          '</div>' +
+
+          '<div class="submode-bar">' +
+            '<button class="submode-btn ' + (state.sukuSubmode === 'explore' ? 'active' : '') + '" id="modeExplore" type="button">🎵 Belajar Bunyi</button>' +
+            '<button class="submode-btn ' + (state.sukuSubmode === 'quiz' ? 'active' : '') + '" id="modeQuiz" type="button">🎯 Tebak Bunyi (+⭐)</button>' +
+          '</div>' +
+
+          '<div class="consonant-row">' + consHtml + '</div>' +
+          '<div class="syllable-cards">' + cardsHtml + '</div>' +
+
+          '<div style="text-align:center; margin-top:12px;">' +
+            '<div class="feedback-pill" id="sukuFeedback"></div>' +
+          '</div>' +
+
+          '<div class="action-row">' +
+            (state.sukuSubmode === 'explore'
+              ? '<button class="btn-primary" id="btnReadAllSyls" type="button">🔊 Bacakan Semua (' + syls.join(' - ') + ')</button>'
+              : '<button class="btn-primary" id="btnRepeatQuizSyl" type="button">🔊 Ulangi Soal Bunyi</button><button class="btn-secondary" id="btnNextQuizCons" type="button">🎲 Acak Huruf Lain</button>') +
+          '</div>';
+
+        document.getElementById('modeExplore').addEventListener('click', function () {
+          sfxTap();
+          state.sukuSubmode = 'explore';
+          renderSuku();
+        });
+        document.getElementById('modeQuiz').addEventListener('click', function () {
+          sfxTap();
+          state.sukuSubmode = 'quiz';
+          renderSuku();
+          startSukuQuiz();
+        });
+
+        stage.querySelectorAll('[data-cons]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            sfxTap();
+            state.selectedCons = btn.getAttribute('data-cons');
+            renderSuku();
+            if (state.sukuSubmode === 'quiz') {
+              startSukuQuiz();
+            } else {
+              speak(state.selectedCons.toLowerCase() + 'a, ' + state.selectedCons.toLowerCase() + 'i, ' + state.selectedCons.toLowerCase() + 'u', 0.9);
+            }
+          });
+        });
+
+        stage.querySelectorAll('[data-syl]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            const syl = card.getAttribute('data-syl');
+            if (state.sukuSubmode === 'explore') {
+              sfxTap();
+              card.classList.add('pulse-speak');
+              setTimeout(function () { card.classList.remove('pulse-speak'); }, 320);
+              speak(syl.toLowerCase(), 0.85);
+              showFeedback('sukuFeedback', '🔊 Ini berbunyi: ' + syl, 'good');
+            } else {
+              if (!state.sukuQuizTarget) startSukuQuiz();
+              if (syl === state.sukuQuizTarget) {
+                sfxSuccess();
+                card.classList.add('correct-glow');
+                showFeedback('sukuFeedback', '⭐ Benar sekali! Itu ' + syl + '!', 'good');
+                speak('Hebat! Itu ' + syl.toLowerCase() + '!');
+                awardStar();
+                setTimeout(function () {
+                  if (state.screen === 'suku' && state.sukuSubmode === 'quiz') {
+                    renderSuku();
+                    startSukuQuiz();
+                  }
+                }, 1400);
+              } else {
+                sfxTryAgain();
+                card.classList.add('wrong-shake');
+                setTimeout(function () { card.classList.remove('wrong-shake'); }, 450);
+                showFeedback('sukuFeedback', 'Itu ' + syl + '. Yuk coba cari ' + state.sukuQuizTarget + ' lagi!', 'try');
+                speak('Itu ' + syl.toLowerCase() + '. Yuk coba cari ' + state.sukuQuizTarget.toLowerCase());
+              }
+            }
+          });
+        });
+
+        const readAllBtn = document.getElementById('btnReadAllSyls');
+        if (readAllBtn) {
+          readAllBtn.addEventListener('click', function () {
+            sfxTap();
+            speak(syls.map(function (s) { return s.toLowerCase(); }).join(', '), 0.78);
+          });
+        }
+        const repBtn = document.getElementById('btnRepeatQuizSyl');
+        if (repBtn) {
+          repBtn.addEventListener('click', function () {
+            if (!state.sukuQuizTarget) startSukuQuiz();
+            else speak('Mana suku kata ' + state.sukuQuizTarget.toLowerCase() + '?');
+          });
+        }
+        const nextConsBtn = document.getElementById('btnNextQuizCons');
+        if (nextConsBtn) {
+          nextConsBtn.addEventListener('click', function () {
+            sfxTap();
+            state.selectedCons = pickRandom(consList);
+            renderSuku();
+            startSukuQuiz();
+          });
+        }
+      }
+
+      /* ========================
+         SCREEN 2: SUSUN KATA HUTAN
+      ======================== */
+      function nextWordProblem() {
+        const pool = state.level === 'tk' ? WORDS_TK : WORDS_SD;
+        let next = pickRandom(pool);
+        if (state.currentWord && pool.length > 1) {
+          let guard = 0;
+          while (next.word === state.currentWord.word && guard < 8) {
+            next = pickRandom(pool);
+            guard++;
+          }
+        }
+        state.currentWord = next;
+        state.wordSlots = new Array(next.syls.length).fill(null);
+        state.wordLocked = false;
+        const tiles = next.syls.concat(next.distract).map(function (text, idx) {
+          return { id: 't' + idx, text: text, used: false };
+        });
+        state.wordBank = shuffle(tiles);
+        renderKata();
+        setTimeout(function () {
+          if (state.screen === 'kata') {
+            speak('Ayo susun kata, ' + next.word.toLowerCase());
+          }
+        }, 260);
+      }
+
+      function renderKata() {
+        state.screen = 'kata';
+        if (!state.currentWord) {
+          nextWordProblem();
+          return;
+        }
+        const item = state.currentWord;
+        setMascotMessage(
+          'Ayo susun suku kata untuk gambar ini!',
+          'Petunjuk: ' + item.hint + ' (ketuk gambar untuk mendengar katanya).',
+          false
+        );
+
+        const slotsHtml = state.wordSlots.map(function (tile, idx) {
+          if (tile) {
+            return '<button class="slot-box filled slot-color-' + (idx % 4) + '" data-slot="' + idx + '" type="button">' + tile.text + '</button>';
+          }
+          return '<div class="slot-box" data-slot="' + idx + '">?</div>';
+        }).join('');
+
+        const bankHtml = state.wordBank.map(function (tile) {
+          return '<button class="bank-tile ' + (tile.used ? 'used' : '') + '" data-tile="' + tile.id + '" type="button">' + tile.text + '</button>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">🧩 Susun Kata Hutan</div>' +
+            missionTrackHtml() +
+          '</div>' +
+
+          '<div class="word-stage">' +
+            '<div class="picture-card" id="wordPicCard" role="button" tabindex="0">' +
+              '<div class="picture-art">' + item.art + '</div>' +
+              '<div class="picture-clue">🔊 Ketuk gambar untuk dengar: <strong>' + item.hint + '</strong></div>' +
+            '</div>' +
+
+            '<div class="answer-slots" id="answerSlots">' + slotsHtml + '</div>' +
+            '<div class="feedback-pill" id="kataFeedback"></div>' +
+            '<div class="tile-bank">' + bankHtml + '</div>' +
+
+            '<div class="action-row">' +
+              '<button class="btn-secondary" id="btnClearWord" type="button">↩️ Ulangi Susunan</button>' +
+              '<button class="btn-secondary" id="btnSkipWord" type="button">⏭️ Kata Lain</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('wordPicCard').addEventListener('click', function () {
+          sfxTap();
+          speak(item.word.toLowerCase(), 0.85);
+        });
+
+        stage.querySelectorAll('[data-tile]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.wordLocked) return;
+            const tid = btn.getAttribute('data-tile');
+            const tileObj = state.wordBank.find(function (t) { return t.id === tid; });
+            if (!tileObj || tileObj.used) return;
+            const emptyIdx = state.wordSlots.indexOf(null);
+            if (emptyIdx === -1) return;
+
+            sfxTap();
+            tileObj.used = true;
+            state.wordSlots[emptyIdx] = tileObj;
+            speak(tileObj.text.toLowerCase(), 0.9);
+            renderKata();
+            checkWordAnswer();
+          });
+        });
+
+        stage.querySelectorAll('.slot-box.filled').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.wordLocked) return;
+            const sIdx = parseInt(btn.getAttribute('data-slot'), 10);
+            const tileObj = state.wordSlots[sIdx];
+            if (!tileObj) return;
+            sfxTap();
+            tileObj.used = false;
+            state.wordSlots[sIdx] = null;
+            renderKata();
+          });
+        });
+
+        document.getElementById('btnClearWord').addEventListener('click', function () {
+          if (state.wordLocked) return;
+          sfxTap();
+          state.wordBank.forEach(function (t) { t.used = false; });
+          state.wordSlots = new Array(item.syls.length).fill(null);
+          renderKata();
+        });
+
+        document.getElementById('btnSkipWord').addEventListener('click', function () {
+          sfxTap();
+          nextWordProblem();
+        });
+      }
+
+      function checkWordAnswer() {
+        if (state.wordSlots.indexOf(null) !== -1) return;
+        const formed = state.wordSlots.map(function (t) { return t.text; }).join('');
+        const target = state.currentWord.word;
+
+        if (formed === target) {
+          state.wordLocked = true;
+          sfxSuccess();
+          showFeedback('kataFeedback', '🌟 Hebat! ' + state.currentWord.syls.join(' - ') + ' = ' + target + '!', 'good');
+
+          // Highlight syllables sequentially like reading aloud
+          const slotEls = document.querySelectorAll('#answerSlots .slot-box');
+          slotEls.forEach(function (el, idx) {
+            setTimeout(function () {
+              el.classList.add('reading-now');
+              setTimeout(function () { el.classList.remove('reading-now'); }, 350);
+            }, idx * 360);
+          });
+
+          setTimeout(function () {
+            speak(state.currentWord.syls.join(' ').toLowerCase() + ', ' + target.toLowerCase() + '! Hebat!', 0.85);
+          }, 260);
+
+          awardStar();
+          setTimeout(function () {
+            if (state.screen === 'kata') nextWordProblem();
+          }, 2200);
+        } else {
+          sfxTryAgain();
+          showFeedback('kataFeedback', 'Hampir benar! Ketuk kotak di atas untuk mengganti suku katanya ya.', 'try');
+          speak('Hampir benar! Yuk coba susun lagi, ' + target.toLowerCase());
+          const slotWrap = document.getElementById('answerSlots');
+          if (slotWrap) {
+            slotWrap.style.animation = 'wiggle 0.42s ease';
+            setTimeout(function () { slotWrap.style.animation = ''; }, 460);
+          }
+        }
+      }
+
+      /* ========================
+         SCREEN 3: HITUNG BUAH & HEWAN
+      ======================== */
+      function makeChoices(answer, minVal, maxVal) {
+        const set = new Set([answer]);
+        let attempts = 0;
+        while (set.size < 4 && attempts < 40) {
+          const offset = pickRandom([-3, -2, -1, 1, 2, 3, 4]);
+          const cand = answer + offset;
+          if (cand >= minVal && cand <= maxVal) set.add(cand);
+          attempts++;
+        }
+        while (set.size < 4) {
+          set.add(minVal + set.size);
+        }
+        return shuffle(Array.from(set));
+      }
+
+      function nextCountProblem() {
+        const minC = state.level === 'tk' ? 2 : 7;
+        const maxC = state.level === 'tk' ? 10 : 18;
+        const count = minC + Math.floor(Math.random() * (maxC - minC + 1));
+        const obj = pickRandom(COUNT_OBJECTS);
+        state.countProblem = {
+          count: count,
+          obj: obj,
+          choices: makeChoices(count, 1, maxC + 2)
+        };
+        state.countedSet = new Set();
+        state.countLocked = false;
+        renderHitung();
+        setTimeout(function () {
+          if (state.screen === 'hitung') {
+            speak('Ada berapa ' + obj.name + ' di taman? Yuk kita hitung bersama!');
+          }
+        }, 250);
+      }
+
+      function renderHitung() {
+        state.screen = 'hitung';
+        if (!state.countProblem) {
+          nextCountProblem();
+          return;
+        }
+        const prob = state.countProblem;
+        setMascotMessage(
+          'Ada berapa ' + prob.obj.name + ' di taman?',
+          'Sentuh setiap ' + prob.obj.name + ' untuk menghitung 1, 2, 3... lalu pilih angkanya!',
+          false
+        );
+
+        let itemsHtml = '';
+        const countedOrder = Array.from(state.countedSet);
+        for (let i = 0; i < prob.count; i++) {
+          const idxInOrder = countedOrder.indexOf(i);
+          const isCounted = idxInOrder !== -1;
+          itemsHtml += '<button class="count-item ' + (isCounted ? 'counted' : '') + '" data-cidx="' + i + '" type="button">' +
+            prob.obj.emoji +
+            (isCounted ? '<span class="count-badge">' + (idxInOrder + 1) + '</span>' : '') +
+          '</button>';
+        }
+
+        const choicesHtml = prob.choices.map(function (num) {
+          return '<button class="choice-btn" data-ans="' + num + '" type="button">' + num + '</button>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">🍓 Hitung Buah &amp; Hewan</div>' +
+            missionTrackHtml() +
+          '</div>' +
+
+          '<div class="math-stage">' +
+            '<div class="counting-garden">' +
+              '<div class="tap-tip">👆 Sentuh ' + prob.obj.name + ' satu per satu untuk berhitung! (' + state.countedSet.size + ' disentuh)</div>' +
+              '<div class="objects-grid">' + itemsHtml + '</div>' +
+            '</div>' +
+
+            '<div class="feedback-pill" id="hitungFeedback"></div>' +
+            '<div class="choices-grid">' + choicesHtml + '</div>' +
+
+            '<div class="action-row">' +
+              '<button class="btn-secondary" id="btnResetCountTap" type="button">🔄 Hitung Ulang</button>' +
+              '<button class="btn-secondary" id="btnSkipCount" type="button">⏭️ Soal Lain</button>' +
+            '</div>' +
+          '</div>';
+
+        stage.querySelectorAll('[data-cidx]').forEach(function (itemBtn) {
+          itemBtn.addEventListener('click', function () {
+            if (state.countLocked) return;
+            const idx = parseInt(itemBtn.getAttribute('data-cidx'), 10);
+            if (!state.countedSet.has(idx)) {
+              state.countedSet.add(idx);
+              const n = state.countedSet.size;
+              sfxTap();
+              speak(NUMBER_WORDS[n] || String(n), 1.0);
+              renderHitung();
+            }
+          });
+        });
+
+        stage.querySelectorAll('[data-ans]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.countLocked) return;
+            const picked = parseInt(btn.getAttribute('data-ans'), 10);
+            if (picked === prob.count) {
+              state.countLocked = true;
+              btn.classList.add('is-correct', 'correct-glow');
+              sfxSuccess();
+              showFeedback('hitungFeedback', '⭐ Betul! Ada ' + prob.count + ' ' + prob.obj.name + '!', 'good');
+              speak('Betul! Ada ' + (NUMBER_WORDS[prob.count] || prob.count) + ' ' + prob.obj.name + '. Pintar sekali!');
+              awardStar();
+              setTimeout(function () {
+                if (state.screen === 'hitung') nextCountProblem();
+              }, 1750);
+            } else {
+              btn.classList.add('is-wrong', 'wrong-shake');
+              sfxTryAgain();
+              showFeedback('hitungFeedback', 'Belum tepat nih. Yuk sentuh lagi ' + prob.obj.name + '-nya satu per satu!', 'try');
+              speak('Yuk coba hitung lagi pelan-pelan ya!');
+              setTimeout(function () { btn.classList.remove('is-wrong', 'wrong-shake'); }, 650);
+            }
+          });
+        });
+
+        document.getElementById('btnResetCountTap').addEventListener('click', function () {
+          sfxTap();
+          state.countedSet = new Set();
+          renderHitung();
+        });
+        document.getElementById('btnSkipCount').addEventListener('click', function () {
+          sfxTap();
+          nextCountProblem();
+        });
+      }
+
+      /* ========================
+         SCREEN 4: TAMBAH & KURANG
+      ======================== */
+      function nextMathProblem() {
+        const op = Math.random() < 0.55 ? '+' : '-';
+        const obj = pickRandom(COUNT_OBJECTS);
+        let a, b, answer;
+
+        if (state.level === 'tk') {
+          if (op === '+') {
+            a = 1 + Math.floor(Math.random() * 5); // 1..5
+            b = 1 + Math.floor(Math.random() * (10 - a)); // total <= 10
+            if (b > 5) b = 1 + Math.floor(Math.random() * 4);
+            answer = a + b;
+          } else {
+            a = 3 + Math.floor(Math.random() * 7); // 3..9
+            b = 1 + Math.floor(Math.random() * (a - 1));
+            answer = a - b;
+          }
+        } else {
+          if (op === '+') {
+            a = 4 + Math.floor(Math.random() * 8); // 4..11
+            b = 3 + Math.floor(Math.random() * 8); // 3..10
+            answer = a + b;
+          } else {
+            a = 9 + Math.floor(Math.random() * 11); // 9..19
+            b = 2 + Math.floor(Math.random() * Math.min(9, a - 2));
+            answer = a - b;
+          }
+        }
+
+        state.mathProblem = {
+          op: op,
+          a: a,
+          b: b,
+          answer: answer,
+          obj: obj,
+          choices: makeChoices(answer, 0, Math.max(12, answer + 5))
+        };
+        state.mathCountedSet = new Set();
+        state.mathLocked = false;
+        renderTambah();
+        setTimeout(function () {
+          if (state.screen === 'tambah') {
+            const phrase = op === '+'
+              ? (NUMBER_WORDS[a] || a) + ' ditambah ' + (NUMBER_WORDS[b] || b) + ' sama dengan berapa?'
+              : (NUMBER_WORDS[a] || a) + ' dikurangi ' + (NUMBER_WORDS[b] || b) + ' sisanya berapa?';
+            speak(phrase);
+          }
+        }, 250);
+      }
+
+      function renderTambah() {
+        state.screen = 'tambah';
+        if (!state.mathProblem) {
+          nextMathProblem();
+          return;
+        }
+        const p = state.mathProblem;
+        const isAdd = p.op === '+';
+
+        setMascotMessage(
+          isAdd
+            ? 'Berapa jumlah semua ' + p.obj.name + ' di kedua keranjang?'
+            : 'Ada ' + p.a + ' ' + p.obj.name + ', lalu diambil ' + p.b + '. Berapa sisanya?',
+          'Kamu bisa mengetuk ' + p.obj.name + ' yang tersisa untuk ikut menghitung!',
+          false
+        );
+
+        let visualHtml = '';
+        if (isAdd) {
+          let leftItems = '';
+          for (let i = 0; i < p.a; i++) {
+            const key = 'L' + i;
+            leftItems += '<button class="mini-obj ' + (state.mathCountedSet.has(key) ? 'counted' : '') + '" data-mkey="' + key + '" type="button">' + p.obj.emoji + '</button>';
+          }
+          let rightItems = '';
+          for (let j = 0; j < p.b; j++) {
+            const key = 'R' + j;
+            rightItems += '<button class="mini-obj ' + (state.mathCountedSet.has(key) ? 'counted' : '') + '" data-mkey="' + key + '" type="button">' + p.obj.emoji + '</button>';
+          }
+          visualHtml =
+            '<div class="baskets-row">' +
+              '<div class="basket-box">' +
+                '<div class="basket-label">Keranjang 1 (' + p.a + ' ' + p.obj.name + ')</div>' +
+                '<div class="basket-items">' + leftItems + '</div>' +
+              '</div>' +
+              '<div class="big-op-circle">+</div>' +
+              '<div class="basket-box">' +
+                '<div class="basket-label">Keranjang 2 (' + p.b + ' ' + p.obj.name + ')</div>' +
+                '<div class="basket-items">' + rightItems + '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          let subItems = '';
+          for (let i = 0; i < p.a; i++) {
+            const isRemoved = i >= p.answer;
+            const key = 'S' + i;
+            if (isRemoved) {
+              subItems += '<div class="mini-obj removed" aria-label="Diambil">' + p.obj.emoji + '</div>';
+            } else {
+              subItems += '<button class="mini-obj ' + (state.mathCountedSet.has(key) ? 'counted' : '') + '" data-mkey="' + key + '" type="button">' + p.obj.emoji + '</button>';
+            }
+          }
+          visualHtml =
+            '<div class="baskets-row">' +
+              '<div class="basket-box" style="max-width:520px;">' +
+                '<div class="basket-label">Mula-mula ' + p.a + ' ' + p.obj.name + ', diambil ' + p.b + ' (yang disilang ✕)</div>' +
+                '<div class="basket-items">' + subItems + '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
+        const choicesHtml = p.choices.map(function (num) {
+          return '<button class="choice-btn" data-mans="' + num + '" type="button">' + num + '</button>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">🧺 Tambah &amp; Kurang Keranjang</div>' +
+            missionTrackHtml() +
+          '</div>' +
+
+          '<div class="math-stage">' +
+            '<div class="equation-banner">' +
+              '<span>' + p.a + '</span>' +
+              '<span class="eq-op">' + (isAdd ? '+' : '−') + '</span>' +
+              '<span>' + p.b + '</span>' +
+              '<span>=</span>' +
+              '<span class="eq-q" id="eqAnswerBox">?</span>' +
+            '</div>' +
+
+            visualHtml +
+            '<div class="feedback-pill" id="tambahFeedback"></div>' +
+            '<div class="choices-grid">' + choicesHtml + '</div>' +
+
+            '<div class="action-row">' +
+              '<button class="btn-secondary" id="btnSkipMath" type="button">⏭️ Soal Baru</button>' +
+            '</div>' +
+          '</div>';
+
+        stage.querySelectorAll('[data-mkey]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.mathLocked) return;
+            const key = btn.getAttribute('data-mkey');
+            if (!state.mathCountedSet.has(key)) {
+              state.mathCountedSet.add(key);
+              const n = state.mathCountedSet.size;
+              sfxTap();
+              speak(NUMBER_WORDS[n] || String(n), 1.0);
+              renderTambah();
+            }
+          });
+        });
+
+        stage.querySelectorAll('[data-mans]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.mathLocked) return;
+            const picked = parseInt(btn.getAttribute('data-mans'), 10);
+            if (picked === p.answer) {
+              state.mathLocked = true;
+              btn.classList.add('is-correct', 'correct-glow');
+              const eqBox = document.getElementById('eqAnswerBox');
+              if (eqBox) eqBox.textContent = p.answer;
+              sfxSuccess();
+              showFeedback('tambahFeedback', '🌟 Keren! ' + p.a + ' ' + (isAdd ? '+' : '−') + ' ' + p.b + ' = ' + p.answer + '!', 'good');
+              speak('Benar sekali! Jawabannya ' + (NUMBER_WORDS[p.answer] || p.answer) + '!');
+              awardStar();
+              setTimeout(function () {
+                if (state.screen === 'tambah') nextMathProblem();
+              }, 1800);
+            } else {
+              btn.classList.add('is-wrong', 'wrong-shake');
+              sfxTryAgain();
+              showFeedback('tambahFeedback', 'Hampir tepat! Coba hitung gambarnya pelan-pelan ya.', 'try');
+              speak('Hampir tepat! Yuk coba hitung lagi gambarnya ya.');
+              setTimeout(function () { btn.classList.remove('is-wrong', 'wrong-shake'); }, 650);
+            }
+          });
+        });
+
+        document.getElementById('btnSkipMath').addEventListener('click', function () {
+          sfxTap();
+          nextMathProblem();
+        });
+      }
+
+      /* ========================
+         SCREEN 5: ALBUM STIKER
+      ======================== */
+      function renderAlbum() {
+        state.screen = 'album';
+        setMascotMessage(
+          'Ini Album Stiker Teman Hutanmu!',
+          'Sentuh stiker yang sudah terbuka untuk mendengar cerita lucunya.',
+          false
+        );
+
+        const cardsHtml = STICKERS.map(function (st) {
+          const unlocked = state.unlockedStickers.indexOf(st.id) !== -1;
+          return '<button class="sticker-card ' + (unlocked ? 'unlocked' : 'locked') + '" data-st="' + st.id + '" type="button">' +
+            '<div class="sticker-emoji">' + st.emoji + '</div>' +
+            '<div class="sticker-name">' + (unlocked ? st.name : 'Terkunci 🔒') + '</div>' +
+            '<div class="sticker-req">' + (unlocked ? '🔊 Ketuk aku!' : 'Butuh ' + st.req + ' ⭐') + '</div>' +
+          '</button>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">📒 Album Stiker Hutan (' + state.unlockedStickers.length + '/' + STICKERS.length + ')</div>' +
+            '<button class="btn-secondary" id="btnBackFromAlbum" type="button">🏡 Kembali Main</button>' +
+          '</div>' +
+          '<div class="sticker-grid">' + cardsHtml + '</div>';
+
+        document.getElementById('btnBackFromAlbum').addEventListener('click', function () {
+          sfxTap();
+          renderHome();
+        });
+
+        stage.querySelectorAll('.sticker-card.unlocked').forEach(function (card) {
+          card.addEventListener('click', function () {
+            const sid = card.getAttribute('data-st');
+            const st = STICKERS.find(function (x) { return x.id === sid; });
+            if (st) {
+              sfxSuccess();
+              setMascotMessage(st.emoji + ' ' + st.name + ': ' + st.fact, 'Keren! Kumpulkan bintang lagi untuk membuka semua stiker.', true);
+            }
+          });
+        });
+      }
+
+      /* ========================
+         HELPERS & NAVIGATION
+      ======================== */
+      function showFeedback(elId, msg, kind) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'feedback-pill show ' + kind;
+      }
+
+      function goToScreen(name) {
+        if (name === 'home') renderHome();
+        else if (name === 'suku') renderSuku();
+        else if (name === 'kata') { state.currentWord = null; nextWordProblem(); }
+        else if (name === 'hitung') { state.countProblem = null; nextCountProblem(); }
+        else if (name === 'tambah') { state.mathProblem = null; nextMathProblem(); }
+        else if (name === 'album') renderAlbum();
+      }
+
+      function updateLevelButtons() {
+        document.getElementById('lvlTk').classList.toggle('active', state.level === 'tk');
+        document.getElementById('lvlSd').classList.toggle('active', state.level === 'sd');
+      }
+
+      function switchLevel(newLvl) {
+        if (state.level === newLvl) return;
+        sfxTap();
+        state.level = newLvl;
+        saveState();
+        updateLevelButtons();
+        speak(newLvl === 'tk' ? 'Level TK aktif!' : 'Level SD awal aktif!');
+        goToScreen(state.screen);
+      }
+
+      /* ========================
+         BOOTSTRAP
+      ======================== */
+      loadState();
+      document.getElementById('starCount').textContent = state.stars;
+      updateLevelButtons();
+
+      document.getElementById('btnHome').addEventListener('click', function () { sfxTap(); renderHome(); });
+      document.getElementById('lvlTk').addEventListener('click', function () { switchLevel('tk'); });
+      document.getElementById('lvlSd').addEventListener('click', function () { switchLevel('sd'); });
+      document.getElementById('btnStarAlbum').addEventListener('click', function () { sfxTap(); renderAlbum(); });
+
+      document.getElementById('btnAudioToggle').addEventListener('click', function () {
+        state.audioEnabled = !state.audioEnabled;
+        const btn = document.getElementById('btnAudioToggle');
+        btn.textContent = state.audioEnabled ? '🔊' : '🔇';
+        btn.classList.toggle('muted', !state.audioEnabled);
+        if (state.audioEnabled) {
+          sfxTap();
+          speak('Suara dinyalakan!');
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      document.getElementById('btnRepeatVoice').addEventListener('click', function () {
+        sfxTap();
+        speak(state.lastSpeech);
+      });
+
+      document.getElementById('mascotAvatar').addEventListener('click', function () {
+        sfxTap();
+        celebrateMascot();
+        speak('Halo! Aku Milo si Rubah. Kamu anak hebat, ayo kita belajar sambil bermain!');
+      });
+
+      document.getElementById('btnCloseReward').addEventListener('click', function () {
+        sfxTap();
+        document.getElementById('rewardModal').classList.remove('open');
+      });
+
+      document.getElementById('btnParentInfo').addEventListener('click', function () {
+        sfxTap();
+        document.getElementById('parentModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseParent').addEventListener('click', function () {
+        sfxTap();
+        document.getElementById('parentModal').classList.remove('open');
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', function () {
+        state.stars = 0;
+        state.unlockedStickers = [];
+        state.missionProgress = 0;
+        saveState();
+        document.getElementById('starCount').textContent = '0';
+        document.getElementById('parentModal').classList.remove('open');
+        sfxTap();
+        renderHome();
+      });
+
+      // Warm up voices list in browsers that load voices asynchronously
+      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = function () {};
+      }
+
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
