@@ -421,6 +421,14 @@
       background: linear-gradient(135deg, #FFB703 0%, #F48C06 100%);
       box-shadow: 0 8px 0 #C46D00, 0 14px 24px rgba(244, 140, 6, 0.25);
     }
+    .tile-kalimat {
+      background: linear-gradient(135deg, #9B6BFF 0%, #7142C9 100%);
+      box-shadow: 0 8px 0 #4F2A96, 0 14px 24px rgba(113, 66, 201, 0.25);
+    }
+    .tile-banding {
+      background: linear-gradient(135deg, #1AB8A8 0%, #0E8A87 100%);
+      box-shadow: 0 8px 0 #095D5B, 0 14px 24px rgba(14, 138, 135, 0.25);
+    }
 
     .tile-top {
       display: flex;
@@ -1171,6 +1179,144 @@
       100% { transform: translateY(75vh) rotate(320deg) scale(1.1); opacity: 0; }
     }
 
+    .icon-btn.active-pill {
+      background: #E9F9E6;
+      border-color: #6CC46A;
+      color: #25682A;
+      box-shadow: 0 3px 0 #8AD188;
+    }
+
+    /* Screen 5: Baca Kalimat Hutan */
+    .sentence-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .sentence-card {
+      width: 100%;
+      max-width: 660px;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF5DC 100%);
+      border: 3px solid #FFE09E;
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(217, 143, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .sentence-card:hover { transform: translateY(-2px); }
+    .sentence-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px 16px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.35;
+    }
+    .sent-word {
+      display: inline-flex;
+      align-items: center;
+      background: #FFFFFF;
+      border: 2px solid #F2DFB6;
+      border-radius: 16px;
+      padding: 6px 14px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.06);
+    }
+    .sent-syl-0 { color: #D94848; }
+    .sent-syl-1 { color: #1E759C; }
+    .sent-syl-2 { color: #2E8B57; }
+    .sent-syl-3 { color: #7142C9; }
+    .sent-dash { color: #C2B299; margin: 0 1px; font-weight: 800; }
+    .sent-plain { color: var(--forest-dark); }
+    .sentence-tip {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #8A6318;
+    }
+    .pic-choices-grid {
+      width: 100%;
+      max-width: 660px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pic-choice-btn {
+      border: 3px solid #DCEAD8;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #C8DEC2;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .pic-choice-btn:hover { transform: translateY(-3px); border-color: #7142C9; }
+    .pic-choice-btn:active { transform: translateY(2px); }
+    .pic-choice-emoji { font-size: 58px; line-height: 1.1; }
+    .pic-choice-label { font-size: 14px; font-weight: 900; color: var(--forest-dark); }
+    .pic-choice-btn.is-correct {
+      background: #E8F9E5;
+      border-color: #4CB944;
+      box-shadow: 0 6px 0 #34872E;
+    }
+    .pic-choice-btn.is-wrong {
+      background: #FFF0F0;
+      border-color: #FF6B6B;
+      box-shadow: 0 6px 0 #D94848;
+    }
+
+    /* Screen 6: Bandingkan Keranjang */
+    .compare-sign-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1AB8A8 0%, #0E8A87 100%);
+      color: #FFFFFF;
+      font-size: 34px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 0 #095D5B;
+    }
+    .compare-choices {
+      width: 100%;
+      max-width: 620px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .compare-btn {
+      border: none;
+      border-radius: 22px;
+      padding: 16px 10px;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease;
+    }
+    .compare-btn:hover { transform: translateY(-3px); }
+    .compare-btn:active { transform: translateY(2px); }
+    .compare-btn .cmp-sym { font-size: 36px; font-weight: 900; line-height: 1; }
+    .compare-btn .cmp-lbl { font-size: 13px; font-weight: 900; opacity: 0.95; }
+    .cmp-gt { background: linear-gradient(135deg, #FFB703 0%, #F48C06 100%); box-shadow: 0 6px 0 #C46D00; }
+    .cmp-eq { background: linear-gradient(135deg, #38A3E0 0%, #247BA0 100%); box-shadow: 0 6px 0 #185875; }
+    .cmp-lt { background: linear-gradient(135deg, #FF7B54 0%, #FF5757 100%); box-shadow: 0 6px 0 #C93C3C; }
+    .compare-btn.is-correct { outline: 4px solid #4CB944; outline-offset: 2px; }
+    .compare-btn.is-wrong { animation: wiggle 0.42s ease; }
+
     /* Responsive Adjustments */
     @media (max-width: 680px) {
       .game-app { padding: 10px 10px 28px; }
@@ -1184,6 +1330,9 @@
       .equation-banner { font-size: 30px; }
       .brand-title { font-size: 16px; }
       .stage-card { padding: 16px 14px; }
+      .sentence-words { font-size: 22px; gap: 8px 10px; }
+      .pic-choice-emoji { font-size: 46px; }
+      .compare-btn .cmp-sym { font-size: 28px; }
     }
   </style>
 </head>
@@ -1222,6 +1371,8 @@
           <button class="star-pill" id="btnStarAlbum" type="button" title="Lihat Album Stiker">
             ⭐ <span id="starCount">0</span>
           </button>
+          <button class="icon-btn" id="btnVoiceToggle" type="button" title="Ganti Suara: Kak Gadis / Kak Ardi">👩</button>
+          <button class="icon-btn muted" id="btnMusicToggle" type="button" title="Nyalakan/Matikan Musik Hutan">🎵</button>
           <button class="icon-btn" id="btnAudioToggle" type="button" title="Matikan/Nyalakan Suara">🔊</button>
           <button class="icon-btn" id="btnParentInfo" type="button" title="Panduan Orang Tua">ℹ️</button>
         </div>
@@ -1260,7 +1411,7 @@
 
         <div class="speech-bubble">
           <div>
-            <div class="speech-text" id="mascotText">Halo teman kecil! Aku Milo si Rubah. Yuk pilih petualangan hari ini!</div>
+            <div class="speech-text" id="mascotText">Halo teman kecil! Aku Milo si Rubah. Mau belajar apa hari ini?</div>
             <div class="speech-hint" id="mascotHint">Sentuh salah satu kartu warna-warni di bawah untuk mulai bermain.</div>
           </div>
           <button class="btn-speak" id="btnRepeatVoice" type="button">🔊 Dengar</button>
@@ -1289,10 +1440,10 @@
       <h3>Panduan Orang Tua &amp; Guru</h3>
       <p>Game ini 100% gratis, berjalan langsung di browser, bebas iklan, dan dirancang khusus untuk anak usia 5–8 tahun.</p>
       <ul class="parent-list">
-        <li><strong>Level TK (5–6 thn):</strong> Membaca 2 suku kata terbuka (BO-LA, BU-KU), menghitung 1–10, tambah &amp; kurang visual ≤ 10.</li>
-        <li><strong>Level SD Awal (7–8 thn):</strong> Suku kata 3 bagian &amp; bunyi <code>ng/ny</code> (BU-NGA, KE-LIN-CI), berhitung sampai 20.</li>
-        <li><strong>Audio Bahasa Indonesia Alami:</strong> Memakai suara manusiawi (Neural Bahasa Indonesia) yang ramah anak, dengan cadangan suara browser saat offline.</li>
-        <li><strong>Tanpa Hukuman:</strong> Anak selalu didorong mencoba lagi dengan lembut sambil mengoleksi 12 stiker hewan hutan.</li>
+        <li><strong>6 Permainan Lengkap:</strong> Papan Suku Kata, Susun Kata (40 kosakata), Baca Kalimat Pendek (20 kalimat), Hitung Buah &amp; Hewan, Tambah &amp; Kurang, serta Bandingkan Keranjang (&gt; = &lt;).</li>
+        <li><strong>Level TK (5–6 thn) &amp; SD Awal (7–8 thn):</strong> Suku kata terbuka hingga bunyi <code>ng/ny</code> &amp; kalimat pendek, berhitung visual 1–10 sampai 20.</li>
+        <li><strong>Pilihan Suara Alami &amp; Musik Hutan:</strong> Tersedia suara Neural Bahasa Indonesia 👩 <strong>Kak Gadis</strong> dan 👨 <strong>Kak Ardi</strong> (tombol di kanan atas), plus musik latar lembut 🎵 yang otomatis mengecil saat suara berbicara.</li>
+        <li><strong>Tanpa Hukuman:</strong> Anak selalu didorong mencoba lagi dengan lembut sambil mengoleksi 16 stiker hewan hutan.</li>
       </ul>
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <button class="btn-secondary" id="btnResetProgress" type="button">🔄 Reset Bintang</button>
@@ -1326,7 +1477,13 @@
         { word: 'KAKI', syls: ['KA', 'KI'], art: '🦶', hint: 'Untuk berjalan dan melompat', distract: ['KU', 'KE'] },
         { word: 'PALU', syls: ['PA', 'LU'], art: '🔨', hint: 'Alat tukang untuk memukul paku', distract: ['PI', 'LA'] },
         { word: 'MADU', syls: ['MA', 'DU'], art: '🍯', hint: 'Cairan manis dari lebah', distract: ['MU', 'DA'] },
-        { word: 'SAPI', syls: ['SA', 'PI'], art: '🐄', hint: 'Hewan ternak penghasil susu', distract: ['SU', 'PA'] }
+        { word: 'SAPI', syls: ['SA', 'PI'], art: '🐄', hint: 'Hewan ternak penghasil susu', distract: ['SU', 'PA'] },
+        { word: 'MEJA', syls: ['ME', 'JA'], art: '🪑', hint: 'Tempat menaruh buku saat belajar', distract: ['MA', 'JU'] },
+        { word: 'PITA', syls: ['PI', 'TA'], art: '🎀', hint: 'Hiasan cantik berbentuk kupu-kupu', distract: ['PA', 'TI'] },
+        { word: 'NASI', syls: ['NA', 'SI'], art: '🍚', hint: 'Makanan pokok putih hangat', distract: ['NI', 'SA'] },
+        { word: 'KAYU', syls: ['KA', 'YU'], art: '🪵', hint: 'Berasal dari batang pohon di hutan', distract: ['KU', 'YA'] },
+        { word: 'PIPI', syls: ['PI', 'PI'], art: '😊', hint: 'Bagian wajah di kiri dan kanan hidung', distract: ['PA', 'PU'] },
+        { word: 'RUSA', syls: ['RU', 'SA'], art: '🦌', hint: 'Hewan hutan bertanduk indah', distract: ['RA', 'SU'] }
       ];
 
       const WORDS_SD = [
@@ -1343,7 +1500,39 @@
         { word: 'PENYU', syls: ['PE', 'NYU'], art: '🐢', hint: 'Kura-kura laut yang pandai berenang', distract: ['PA', 'NYA'] },
         { word: 'BINTANG', syls: ['BIN', 'TANG'], art: '⭐', hint: 'Berkelip indah di langit malam', distract: ['BAN', 'TING'] },
         { word: 'GUNUNG', syls: ['GU', 'NUNG'], art: '⛰️', hint: 'Dataran sangat tinggi menjulang', distract: ['GA', 'NING'] },
-        { word: 'BERUANG', syls: ['BE', 'RU', 'ANG'], art: '🐻', hint: 'Hewan hutan besar yang suka madu', distract: ['BA', 'ING'] }
+        { word: 'BERUANG', syls: ['BE', 'RU', 'ANG'], art: '🐻', hint: 'Hewan hutan besar yang suka madu', distract: ['BA', 'ING'] },
+        { word: 'GAJAH', syls: ['GA', 'JAH'], art: '🐘', hint: 'Hewan besar berbelalai panjang', distract: ['GI', 'JUH'] },
+        { word: 'BURUNG', syls: ['BU', 'RUNG'], art: '🐦', hint: 'Hewan bersayap yang pandai terbang', distract: ['BA', 'RANG'] },
+        { word: 'PIRING', syls: ['PI', 'RING'], art: '🍽️', hint: 'Wadah untuk menaruh makanan', distract: ['PA', 'RUNG'] },
+        { word: 'JAGUNG', syls: ['JA', 'GUNG'], art: '🌽', hint: 'Sayuran kuning manis berbiji banyak', distract: ['JI', 'GANG'] },
+        { word: 'PAYUNG', syls: ['PA', 'YUNG'], art: '☂️', hint: 'Melindungi kita dari hujan dan panas', distract: ['PU', 'YANG'] },
+        { word: 'MONYET', syls: ['MO', 'NYET'], art: '🐒', hint: 'Hewan lincah yang suka memanjat pohon', distract: ['MA', 'NYAT'] }
+      ];
+
+      const SENTENCES_TK = [
+        { id: 'kal_tk_0', text: 'Ibu beli roti.', words: [['I','BU'], ['BE','LI'], ['RO','TI']], art: '🍞', label: 'Roti', wrong: [{ art: '⚽', label: 'Bola' }, { art: '🧢', label: 'Topi' }] },
+        { id: 'kal_tk_1', text: 'Kuda lari cepat.', words: [['KU','DA'], ['LA','RI'], ['CE','PAT']], art: '🐴', label: 'Kuda', wrong: [{ art: '🐄', label: 'Sapi' }, { art: '🐸', label: 'Katak' }] },
+        { id: 'kal_tk_2', text: 'Adik minum susu.', words: [['A','DIK'], ['MI','NUM'], ['SU','SU']], art: '🥛', label: 'Susu', wrong: [{ art: '🍞', label: 'Roti' }, { art: '🍯', label: 'Madu' }] },
+        { id: 'kal_tk_3', text: 'Baju baru biru.', words: [['BA','JU'], ['BA','RU'], ['BI','RU']], art: '👕', label: 'Baju', wrong: [{ art: '🧢', label: 'Topi' }, { art: '👟', label: 'Sepatu' }] },
+        { id: 'kal_tk_4', text: 'Budi baca buku.', words: [['BU','DI'], ['BA','CA'], ['BU','KU']], art: '📖', label: 'Buku', wrong: [{ art: '⚽', label: 'Bola' }, { art: '🎲', label: 'Dadu' }] },
+        { id: 'kal_tk_5', text: 'Bola dari kakak.', words: [['BO','LA'], ['DA','RI'], ['KA','KAK']], art: '⚽', label: 'Bola', wrong: [{ art: '🎲', label: 'Dadu' }, { art: '🔨', label: 'Palu' }] },
+        { id: 'kal_tk_6', text: 'Topi saya merah.', words: [['TO','PI'], ['SA','YA'], ['ME','RAH']], art: '🧢', label: 'Topi', wrong: [{ art: '👕', label: 'Baju' }, { art: '📖', label: 'Buku' }] },
+        { id: 'kal_tk_7', text: 'Madu rasa manis.', words: [['MA','DU'], ['RA','SA'], ['MA','NIS']], art: '🍯', label: 'Madu', wrong: [{ art: '🍞', label: 'Roti' }, { art: '🥛', label: 'Susu' }] },
+        { id: 'kal_tk_8', text: 'Sapi ada dua.', words: [['SA','PI'], ['A','DA'], ['DU','A']], art: '🐄', label: 'Sapi', wrong: [{ art: '🐴', label: 'Kuda' }, { art: '🐱', label: 'Kucing' }] },
+        { id: 'kal_tk_9', text: 'Ayah bawa palu.', words: [['A','YAH'], ['BA','WA'], ['PA','LU']], art: '🔨', label: 'Palu', wrong: [{ art: '🎲', label: 'Dadu' }, { art: '🧢', label: 'Topi' }] }
+      ];
+
+      const SENTENCES_SD = [
+        { id: 'kal_sd_0', text: 'Bunga mekar di taman.', words: [['BU','NGA'], ['ME','KAR'], ['DI'], ['TA','MAN']], art: '🌸', label: 'Bunga', wrong: [{ art: '⛰️', label: 'Gunung' }, { art: '⭐', label: 'Bintang' }] },
+        { id: 'kal_sd_1', text: 'Kelinci suka makan wortel.', words: [['KE','LIN','CI'], ['SU','KA'], ['MA','KAN'], ['WOR','TEL']], art: '🐰', label: 'Kelinci', wrong: [{ art: '🐱', label: 'Kucing' }, { art: '🐻', label: 'Beruang' }] },
+        { id: 'kal_sd_2', text: 'Pelangi indah setelah hujan.', words: [['PE','LA','NGI'], ['IN','DAH'], ['SE','TE','LAH'], ['HU','JAN']], art: '🌈', label: 'Pelangi', wrong: [{ art: '⭐', label: 'Bintang' }, { art: '⛵', label: 'Perahu' }] },
+        { id: 'kal_sd_3', text: 'Perahu berlayar di laut.', words: [['PE','RA','HU'], ['BER','LA','YAR'], ['DI'], ['LA','UT']], art: '⛵', label: 'Perahu', wrong: [{ art: '🚂', label: 'Kereta' }, { art: '🚲', label: 'Sepeda' }] },
+        { id: 'kal_sd_4', text: 'Kereta berjalan di rel.', words: [['KE','RE','TA'], ['BER','JA','LAN'], ['DI'], ['REL']], art: '🚂', label: 'Kereta', wrong: [{ art: '🚲', label: 'Sepeda' }, { art: '⛵', label: 'Perahu' }] },
+        { id: 'kal_sd_5', text: 'Kucing lucu bersuara meong.', words: [['KU','CING'], ['LU','CU'], ['BER','SU','A','RA'], ['ME','ONG']], art: '🐱', label: 'Kucing', wrong: [{ art: '🐰', label: 'Kelinci' }, { art: '🐢', label: 'Penyu' }] },
+        { id: 'kal_sd_6', text: 'Bintang berkelip di langit malam.', words: [['BIN','TANG'], ['BER','KE','LIP'], ['DI'], ['LA','NGIT'], ['MA','LAM']], art: '⭐', label: 'Bintang', wrong: [{ art: '🌈', label: 'Pelangi' }, { art: '🌸', label: 'Bunga' }] },
+        { id: 'kal_sd_7', text: 'Beruang besar suka madu.', words: [['BE','RU','ANG'], ['BE','SAR'], ['SU','KA'], ['MA','DU']], art: '🐻', label: 'Beruang', wrong: [{ art: '🦒', label: 'Jerapah' }, { art: '🐰', label: 'Kelinci' }] },
+        { id: 'kal_sd_8', text: 'Jerapah punya leher panjang.', words: [['JE','RA','PAH'], ['PU','NYA'], ['LE','HER'], ['PAN','JANG']], art: '🦒', label: 'Jerapah', wrong: [{ art: '🐻', label: 'Beruang' }, { art: '🐱', label: 'Kucing' }] },
+        { id: 'kal_sd_9', text: 'Penyu pandai berenang di laut.', words: [['PE','NYU'], ['PAN','DAI'], ['BE','RE','NANG'], ['DI'], ['LA','UT']], art: '🐢', label: 'Penyu', wrong: [{ art: '⛵', label: 'Perahu' }, { art: '🐰', label: 'Kelinci' }] }
       ];
 
       const COUNT_OBJECTS = [
@@ -1356,7 +1545,9 @@
         { emoji: '🌻', name: 'bunga matahari' },
         { emoji: '🍄', name: 'jamur' },
         { emoji: '🐸', name: 'katak' },
-        { emoji: '🐥', name: 'anak ayam' }
+        { emoji: '🐥', name: 'anak ayam' },
+        { emoji: '🍉', name: 'semangka' },
+        { emoji: '🍊', name: 'jeruk' }
       ];
 
       const STICKERS = [
@@ -1371,7 +1562,11 @@
         { id: 'butterfly', emoji: '🦋', name: 'Kupu-kupu', req: 35, fact: 'Kupu-kupu membantu bunga mekar indah!' },
         { id: 'turtle', emoji: '🐢', name: 'Kura-kura', req: 40, fact: 'Kura-kura membawa rumahnya di punggung!' },
         { id: 'panda', emoji: '🐼', name: 'Panda Pipo', req: 46, fact: 'Panda sangat menyukai daun bambu segar!' },
-        { id: 'elephant', emoji: '🐘', name: 'Gajah Gogo', req: 52, fact: 'Gajah punya belalai panjang dan ingatan hebat!' }
+        { id: 'elephant', emoji: '🐘', name: 'Gajah Gogo', req: 52, fact: 'Gajah punya belalai panjang dan ingatan hebat!' },
+        { id: 'monkey', emoji: '🐒', name: 'Monyet Momi', req: 58, fact: 'Monyet lincah berayun di dahan pohon dan suka pisang!' },
+        { id: 'giraffe', emoji: '🦒', name: 'Jerapah Jiji', req: 65, fact: 'Jerapah adalah hewan darat paling tinggi di dunia!' },
+        { id: 'duck', emoji: '🐥', name: 'Bebek Bibi', req: 72, fact: 'Bebek punya kaki berselaput yang pandai berenang di kolam!' },
+        { id: 'bee', emoji: '🐝', name: 'Lebah Lili', req: 80, fact: 'Lebah rajin mengumpulkan nektar bunga untuk membuat madu!' }
       ];
 
       const NUMBER_WORDS = [
@@ -1387,10 +1582,13 @@
       const STORAGE_KEY = 'petualangan_hutan_ceria_v1';
       let state = {
         level: 'tk', // 'tk' | 'sd'
-        screen: 'home', // 'home' | 'suku' | 'kata' | 'hitung' | 'tambah' | 'album'
+        screen: 'home', // 'home' | 'suku' | 'kata' | 'kalimat' | 'hitung' | 'tambah' | 'banding' | 'album'
         stars: 0,
         unlockedStickers: [],
         audioEnabled: true,
+        voiceId: 'gadis', // 'gadis' | 'ardi'
+        musicEnabled: false,
+        splitSyllables: true,
         missionProgress: 0,
         lastSpeech: 'Halo teman kecil! Aku Milo si Rubah. Mau belajar apa hari ini?',
         lastClips: ['home_welcome'],
@@ -1398,11 +1596,16 @@
         sukuSubmode: 'explore', // 'explore' | 'quiz'
         selectedCons: 'B',
         sukuQuizTarget: null,
+        sukuLocked: false,
         // Word builder state
         currentWord: null,
         wordBank: [],
         wordSlots: [],
         wordLocked: false,
+        // Sentence reading state
+        currentSentence: null,
+        sentenceChoices: [],
+        sentenceLocked: false,
         // Counting state
         countProblem: null,
         countedSet: new Set(),
@@ -1410,7 +1613,12 @@
         // Math add/sub state
         mathProblem: null,
         mathCountedSet: new Set(),
-        mathLocked: false
+        mathLocked: false,
+        // Compare baskets state
+        compareProblem: null,
+        compareLeftSet: new Set(),
+        compareRightSet: new Set(),
+        compareLocked: false
       };
 
       function loadState() {
@@ -1421,6 +1629,8 @@
             if (typeof parsed.stars === 'number') state.stars = parsed.stars;
             if (Array.isArray(parsed.unlockedStickers)) state.unlockedStickers = parsed.unlockedStickers;
             if (parsed.level === 'tk' || parsed.level === 'sd') state.level = parsed.level;
+            if (parsed.voiceId === 'gadis' || parsed.voiceId === 'ardi') state.voiceId = parsed.voiceId;
+            if (typeof parsed.splitSyllables === 'boolean') state.splitSyllables = parsed.splitSyllables;
           }
         } catch (e) {}
       }
@@ -1430,7 +1640,9 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             stars: state.stars,
             unlockedStickers: state.unlockedStickers,
-            level: state.level
+            level: state.level,
+            voiceId: state.voiceId,
+            splitSyllables: state.splitSyllables
           }));
         } catch (e) {}
       }
@@ -1495,7 +1707,92 @@
         });
       }
 
-      const AUDIO_BASE = 'audio/';
+      /* Gentle Forest Music-Box Synth (0 KB, automatic audio ducking) */
+      let bgmTimer = null;
+      let bgmGain = null;
+      let bgmStep = 0;
+      const BGM_MELODY = [
+        523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99, 659.25, 0,      587.33, 0,
+        523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 783.99,
+        659.25, 587.33, 523.25, 587.33, 523.25, 0,      392.00, 0
+      ];
+      const BGM_BASS = [
+        261.63, 0, 0, 0, 220.00, 0, 0, 0,
+        196.00, 0, 0, 0, 261.63, 0, 196.00, 0,
+        261.63, 0, 0, 0, 174.61, 0, 0, 0,
+        196.00, 0, 261.63, 0, 261.63, 0, 0, 0
+      ];
+
+      function ensureBgmGain() {
+        const ctx = getAudioCtx();
+        if (!ctx) return null;
+        if (!bgmGain) {
+          bgmGain = ctx.createGain();
+          bgmGain.gain.setValueAtTime(0.032, ctx.currentTime);
+          bgmGain.connect(ctx.destination);
+        }
+        return bgmGain;
+      }
+
+      function duckMusic(isSpeaking) {
+        if (!bgmGain || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const target = isSpeaking ? 0.007 : 0.032;
+          bgmGain.gain.cancelScheduledValues(now);
+          bgmGain.gain.setTargetAtTime(target, now, isSpeaking ? 0.06 : 0.16);
+        } catch (e) {}
+      }
+
+      function playForestNote(freq, dur, vol, wave) {
+        const ctx = getAudioCtx();
+        const out = ensureBgmGain();
+        if (!ctx || !out || !freq) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = wave || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(vol, now + 0.025);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(env);
+          env.connect(out);
+          osc.start(now);
+          osc.stop(now + dur + 0.04);
+        } catch (e) {}
+      }
+
+      function startForestMusic() {
+        if (bgmTimer || !state.musicEnabled || !state.audioEnabled) return;
+        ensureBgmGain();
+        bgmStep = 0;
+        bgmTimer = setInterval(function () {
+          if (!state.musicEnabled || !state.audioEnabled) {
+            stopForestMusic();
+            return;
+          }
+          const m = BGM_MELODY[bgmStep % BGM_MELODY.length];
+          const b = BGM_BASS[bgmStep % BGM_BASS.length];
+          if (m) playForestNote(m, 0.48, 0.85, 'sine');
+          if (b) playForestNote(b, 0.95, 0.55, 'triangle');
+          bgmStep = (bgmStep + 1) % BGM_MELODY.length;
+        }, 460);
+      }
+
+      function stopForestMusic() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function audioBasePath() {
+        return state.voiceId === 'ardi' ? 'audio/ardi/' : 'audio/';
+      }
+
       const voiceBufferCache = new Map();
       const voiceFetchCache = new Map();
       let activeVoiceSources = [];
@@ -1519,13 +1816,17 @@
 
       function clipGapAfter(clipId, nextClipId) {
         if (!nextClipId) return 0;
-        if (nextClipId === 'conn_pintar') return 0.14;
+        if (nextClipId === 'conn_pintar' || nextClipId === 'conn_hebat') return 0.14;
         if (nextClipId === 'conn_yuk_cari') return 0.18;
+        if (clipId === 'conn_betul') return 0.1;
         if (
           clipId === 'conn_itu' ||
           clipId === 'conn_betul_ada' ||
           clipId === 'conn_ditambah' ||
           clipId === 'conn_dikurangi' ||
+          clipId === 'conn_lebih_besar' ||
+          clipId === 'conn_lebih_kecil' ||
+          clipId === 'conn_sama_dengan' ||
           clipId === 'conn_yuk_cari'
         ) {
           return 0.04;
@@ -1538,6 +1839,7 @@
           clearTimeout(activeSpeechTimer);
           activeSpeechTimer = null;
         }
+        duckMusic(false);
         if (activeSpeechResolve) {
           const fn = activeSpeechResolve;
           activeSpeechResolve = null;
@@ -1570,17 +1872,19 @@
       }
 
       function loadVoiceBuffer(clipId) {
-        if (voiceBufferCache.has(clipId)) {
-          return Promise.resolve(voiceBufferCache.get(clipId));
+        const cacheKey = state.voiceId + '/' + clipId;
+        if (voiceBufferCache.has(cacheKey)) {
+          return Promise.resolve(voiceBufferCache.get(cacheKey));
         }
-        if (voiceFetchCache.has(clipId)) {
-          return voiceFetchCache.get(clipId);
+        if (voiceFetchCache.has(cacheKey)) {
+          return voiceFetchCache.get(cacheKey);
         }
         const ctx = getAudioCtx();
         if (!ctx || !window.fetch) {
           return Promise.reject(new Error('No AudioContext or fetch'));
         }
-        const p = fetch(AUDIO_BASE + clipId + '.mp3', { cache: 'force-cache' })
+        const url = audioBasePath() + clipId + '.mp3';
+        const p = fetch(url, { cache: 'force-cache' })
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.arrayBuffer();
@@ -1594,22 +1898,23 @@
             });
           })
           .then(function (audioBuf) {
-            voiceBufferCache.set(clipId, audioBuf);
-            voiceFetchCache.delete(clipId);
+            voiceBufferCache.set(cacheKey, audioBuf);
+            voiceFetchCache.delete(cacheKey);
             return audioBuf;
           })
           .catch(function (err) {
-            voiceFetchCache.delete(clipId);
+            voiceFetchCache.delete(cacheKey);
             throw err;
           });
-        voiceFetchCache.set(clipId, p);
+        voiceFetchCache.set(cacheKey, p);
         return p;
       }
 
       function preloadClips(clipIds) {
         if (!Array.isArray(clipIds)) return;
         clipIds.forEach(function (id) {
-          if (id && !voiceBufferCache.has(id) && !voiceFetchCache.has(id)) {
+          const cacheKey = state.voiceId + '/' + id;
+          if (id && !voiceBufferCache.has(cacheKey) && !voiceFetchCache.has(cacheKey)) {
             loadVoiceBuffer(id).catch(function () {});
           }
         });
@@ -1622,7 +1927,9 @@
           return (v.lang || '').toLowerCase().indexOf('id') === 0;
         });
         if (!idVoices.length) return null;
-        const preferred = ['gadis', 'natural', 'neural', 'google', 'damayanti', 'ardi'];
+        const preferred = state.voiceId === 'ardi'
+          ? ['ardi', 'natural', 'neural', 'google', 'gadis', 'damayanti']
+          : ['gadis', 'natural', 'neural', 'google', 'damayanti', 'ardi'];
         for (let i = 0; i < preferred.length; i++) {
           const match = idVoices.find(function (v) {
             return (v.name || '').toLowerCase().indexOf(preferred[i]) !== -1;
@@ -1656,7 +1963,6 @@
             if (token === voicePlayToken && onComplete) onComplete({ completed: true, muted: false });
           };
           window.speechSynthesis.speak(utter);
-          // Safety timer in case browser fails to fire utterance onend
           const estMs = Math.max(2500, Math.min(12000, String(text).length * 95));
           activeSpeechTimer = setTimeout(function () {
             if (token === voicePlayToken && onComplete) onComplete({ completed: true, muted: false });
@@ -1668,6 +1974,7 @@
 
       function playClipsHtmlFallback(clipIds, token, fallbackText, rateOverride, onComplete) {
         let idx = 0;
+        const base = audioBasePath();
         function playNext() {
           if (token !== voicePlayToken || !state.audioEnabled) return;
           if (idx >= clipIds.length) {
@@ -1677,7 +1984,7 @@
           }
           const curId = clipIds[idx];
           const nextId = clipIds[idx + 1];
-          const audio = new Audio(AUDIO_BASE + curId + '.mp3');
+          const audio = new Audio(base + curId + '.mp3');
           activeHtmlAudio = audio;
           idx++;
           audio.onended = function () {
@@ -1719,6 +2026,7 @@
 
         stopSpeech();
         const myToken = voicePlayToken;
+        duckMusic(true);
 
         return new Promise(function (resolve) {
           activeSpeechResolve = resolve;
@@ -1945,9 +2253,21 @@
                 '<span class="tile-tag">MEMBACA 2</span>' +
               '</div>' +
               '<h2 class="tile-title">Susun Kata Hutan</h2>' +
-              '<p class="tile-desc">' + (state.level === 'tk'
-                ? 'Rangkai 2 suku kata jadi nama benda & hewan lucu (BO-LA, BU-KU).'
-                : 'Rangkai 3 suku kata & bunyi ng/ny (BU-NGA, KE-LIN-CI, PE-LA-NGI).') + '</p>' +
+              '<p class="tile-desc" data-desc="kata">' + (state.level === 'tk'
+                ? 'Rangkai 2 suku kata jadi nama benda & hewan lucu (20 kata TK).'
+                : 'Rangkai 3 suku kata & bunyi ng/ny (20 kata SD awal).') + '</p>' +
+              '<span class="tile-play-badge">▶ Ayo Main</span>' +
+            '</button>' +
+
+            '<button class="game-tile tile-kalimat" data-go="kalimat" type="button">' +
+              '<div class="tile-top">' +
+                '<div class="tile-icon">📖</div>' +
+                '<span class="tile-tag">MEMBACA 3</span>' +
+              '</div>' +
+              '<h2 class="tile-title">Baca Kalimat Hutan</h2>' +
+              '<p class="tile-desc" data-desc="kalimat">' + (state.level === 'tk'
+                ? 'Baca kalimat pendek berwarna per suku kata, lalu tebak gambarnya!'
+                : 'Latihan membaca kalimat cerita pendek dengan bunyi ng/ny!') + '</p>' +
               '<span class="tile-play-badge">▶ Ayo Main</span>' +
             '</button>' +
 
@@ -1957,7 +2277,7 @@
                 '<span class="tile-tag">BERHITUNG 1</span>' +
               '</div>' +
               '<h2 class="tile-title">Hitung Buah &amp; Hewan</h2>' +
-              '<p class="tile-desc">' + (state.level === 'tk'
+              '<p class="tile-desc" data-desc="hitung">' + (state.level === 'tk'
                 ? 'Sentuh satu per satu buah di taman untuk belajar menghitung 1–10!'
                 : 'Hitung benda sampai 20 dengan suara hitungan interaktif!') + '</p>' +
               '<span class="tile-play-badge">▶ Ayo Main</span>' +
@@ -1969,9 +2289,21 @@
                 '<span class="tile-tag">BERHITUNG 2</span>' +
               '</div>' +
               '<h2 class="tile-title">Tambah &amp; Kurang Keranjang</h2>' +
-              '<p class="tile-desc">' + (state.level === 'tk'
+              '<p class="tile-desc" data-desc="tambah">' + (state.level === 'tk'
                 ? 'Belajar tambah (+) dan kurang (−) sampai 10 dengan gambar nyata!'
                 : 'Tantangan tambah (+) dan kurang (−) visual sampai 20!') + '</p>' +
+              '<span class="tile-play-badge">▶ Ayo Main</span>' +
+            '</button>' +
+
+            '<button class="game-tile tile-banding" data-go="banding" type="button">' +
+              '<div class="tile-top">' +
+                '<div class="tile-icon">⚖️</div>' +
+                '<span class="tile-tag">BERHITUNG 3</span>' +
+              '</div>' +
+              '<h2 class="tile-title">Bandingkan Keranjang</h2>' +
+              '<p class="tile-desc" data-desc="banding">' + (state.level === 'tk'
+                ? 'Mana yang lebih banyak (>), sama (=), atau lebih sedikit (<) sampai 10?'
+                : 'Bandingkan jumlah dua keranjang buah & hewan sampai 20!') + '</p>' +
               '<span class="tile-play-badge">▶ Ayo Main</span>' +
             '</button>' +
           '</div>' +
@@ -1981,7 +2313,7 @@
               '<div class="album-preview-dots">' + previewStickers + '</div>' +
               '<div>' +
                 '<div style="font-weight:900; color:#5C3D00; font-size:15px;">Album Stiker Teman Hutan</div>' +
-                '<div style="font-weight:700; color:#8A6318; font-size:13px;">Kumpulkan bintang untuk membuka 12 hewan lucu!</div>' +
+                '<div style="font-weight:700; color:#8A6318; font-size:13px;">Kumpulkan bintang untuk membuka ' + STICKERS.length + ' hewan lucu!</div>' +
               '</div>' +
             '</div>' +
             '<button class="btn-album" id="btnGoAlbum" type="button">📒 Buka Album</button>' +
@@ -2722,7 +3054,335 @@
       }
 
       /* ========================
-         SCREEN 5: ALBUM STIKER
+         SCREEN 5: BACA KALIMAT HUTAN
+      ======================== */
+      function nextSentenceProblem(deferAfterPromise) {
+        const navId = ++screenNavToken;
+        const pool = state.level === 'tk' ? SENTENCES_TK : SENTENCES_SD;
+        let next = pickRandom(pool);
+        if (state.currentSentence && pool.length > 1) {
+          let guard = 0;
+          while (next.id === state.currentSentence.id && guard < 8) {
+            next = pickRandom(pool);
+            guard++;
+          }
+        }
+        state.currentSentence = next;
+        state.sentenceChoices = shuffle([
+          { art: next.art, label: next.label, correct: true }
+        ].concat(next.wrong.map(function (w) {
+          return { art: w.art, label: w.label, correct: false };
+        })));
+        state.sentenceLocked = false;
+        preloadClips([next.id, 'kalimat_retry', 'kal_praise_0', 'kal_praise_1', 'kal_praise_2', 'kal_praise_3']);
+        renderKalimat();
+        const speakPrompt = function () {
+          setTimeout(function () {
+            if (navId === screenNavToken && state.screen === 'kalimat') {
+              speakClips([next.id], next.text);
+            }
+          }, 220);
+        };
+        if (deferAfterPromise) {
+          Promise.resolve(deferAfterPromise).then(speakPrompt);
+        } else {
+          speakPrompt();
+        }
+      }
+
+      function renderKalimat() {
+        state.screen = 'kalimat';
+        if (!state.currentSentence) {
+          nextSentenceProblem();
+          return;
+        }
+        const item = state.currentSentence;
+        setMascotMessage(
+          'Baca kalimatnya, lalu pilih gambar yang cocok!',
+          'Ketuk kotak kalimat jika ingin mendengar bunyinya lagi.',
+          false,
+          [item.id]
+        );
+
+        const wordsHtml = item.words.map(function (sylArr) {
+          if (state.splitSyllables) {
+            const parts = sylArr.map(function (syl, idx) {
+              return '<span class="sent-syl-' + (idx % 4) + '">' + syl + '</span>';
+            }).join('<span class="sent-dash">-</span>');
+            return '<span class="sent-word">' + parts + '</span>';
+          }
+          return '<span class="sent-word"><span class="sent-plain">' + sylArr.join('') + '</span></span>';
+        }).join('');
+
+        const choicesHtml = state.sentenceChoices.map(function (c, idx) {
+          return '<button class="pic-choice-btn" data-sidx="' + idx + '" type="button">' +
+            '<span class="pic-choice-emoji">' + c.art + '</span>' +
+            '<span class="pic-choice-label">' + c.label + '</span>' +
+          '</button>';
+        }).join('');
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">📖 Baca Kalimat Hutan</div>' +
+            missionTrackHtml() +
+          '</div>' +
+
+          '<div class="sentence-stage">' +
+            '<div class="sentence-card" id="sentenceCard" role="button" tabindex="0">' +
+              '<div class="sentence-words">' + wordsHtml + '</div>' +
+              '<div class="sentence-tip">🔊 Ketuk kartu kalimat untuk mendengar bacanya!</div>' +
+            '</div>' +
+
+            '<div class="feedback-pill" id="kalimatFeedback"></div>' +
+            '<div class="pic-choices-grid">' + choicesHtml + '</div>' +
+
+            '<div class="action-row">' +
+              '<button class="btn-secondary" id="btnToggleSplitSyl" type="button">' +
+                (state.splitSyllables ? '🔤 Pisah Suku Kata: Aktif' : '🔤 Pisah Suku Kata: Mati') +
+              '</button>' +
+              '<button class="btn-secondary" id="btnSkipSentence" type="button">⏭️ Kalimat Lain</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('sentenceCard').addEventListener('click', function () {
+          sfxTap();
+          speakClips([item.id], item.text);
+        });
+
+        document.getElementById('btnToggleSplitSyl').addEventListener('click', function () {
+          sfxTap();
+          state.splitSyllables = !state.splitSyllables;
+          saveState();
+          renderKalimat();
+        });
+
+        document.getElementById('btnSkipSentence').addEventListener('click', function () {
+          sfxTap();
+          nextSentenceProblem();
+        });
+
+        stage.querySelectorAll('[data-sidx]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.sentenceLocked) return;
+            const idx = parseInt(btn.getAttribute('data-sidx'), 10);
+            const picked = state.sentenceChoices[idx];
+            if (picked && picked.correct) {
+              state.sentenceLocked = true;
+              btn.classList.add('is-correct', 'correct-glow');
+              sfxSuccess();
+              showFeedback('kalimatFeedback', '🌟 Hebat! "' + item.text + '" = ' + item.art + ' ' + item.label + '!', 'good');
+              const praiseIdx = Math.floor(Math.random() * 4);
+              const praiseTexts = [
+                'Hebat sekali! Bacaanmu sudah benar!',
+                'Pintar sekali! Kamu berhasil membaca kalimatnya!',
+                'Keren! Pilihan gambarmu tepat sekali!',
+                'Luar biasa! Kamu makin lancar membaca!'
+              ];
+              const praise = speakClips(['kal_praise_' + praiseIdx], praiseTexts[praiseIdx]);
+              const newlyUnlocked = awardStar();
+              afterCelebration(praise, newlyUnlocked, 'kalimat', function () {
+                nextSentenceProblem();
+              });
+            } else {
+              btn.classList.add('is-wrong', 'wrong-shake');
+              sfxTryAgain();
+              showFeedback('kalimatFeedback', 'Hampir tepat! Yuk baca lagi kalimatnya pelan-pelan ya.', 'try');
+              speakClips(['kalimat_retry'], 'Hampir tepat! Yuk baca lagi kalimatnya pelan-pelan ya.');
+              setTimeout(function () { btn.classList.remove('is-wrong', 'wrong-shake'); }, 650);
+            }
+          });
+        });
+      }
+
+      /* ========================
+         SCREEN 6: BANDINGKAN KERANJANG
+      ======================== */
+      function nextCompareProblem(deferAfterPromise) {
+        const navId = ++screenNavToken;
+        const obj = pickRandom(COUNT_OBJECTS);
+        const minV = state.level === 'tk' ? 1 : 5;
+        const maxV = state.level === 'tk' ? 9 : 18;
+        let left = minV + Math.floor(Math.random() * (maxV - minV + 1));
+        let right;
+        if (Math.random() < 0.24) {
+          right = left; // Equal case ~24% of the time
+        } else {
+          right = minV + Math.floor(Math.random() * (maxV - minV + 1));
+          if (right === left) {
+            right = left < maxV ? left + 1 : left - 1;
+          }
+        }
+        const answer = left > right ? '>' : (left < right ? '<' : '=');
+        state.compareProblem = { left: left, right: right, answer: answer, obj: obj };
+        state.compareLeftSet = new Set();
+        state.compareRightSet = new Set();
+        state.compareLocked = false;
+
+        const toPreload = [
+          'banding_q', 'banding_retry', 'conn_betul', 'conn_hebat',
+          'conn_lebih_besar', 'conn_lebih_kecil', 'conn_sama_dengan',
+          'num_' + left, 'num_' + right
+        ];
+        for (let k = 1; k <= Math.min(Math.max(left, right), 20); k++) toPreload.push('num_' + k);
+        preloadClips(toPreload);
+        renderBanding();
+        const speakPrompt = function () {
+          setTimeout(function () {
+            if (navId === screenNavToken && state.screen === 'banding') {
+              speakClips(['banding_q'], 'Keranjang kiri lebih banyak, sama banyak, atau lebih sedikit dari keranjang kanan?');
+            }
+          }, 220);
+        };
+        if (deferAfterPromise) {
+          Promise.resolve(deferAfterPromise).then(speakPrompt);
+        } else {
+          speakPrompt();
+        }
+      }
+
+      function renderBanding() {
+        state.screen = 'banding';
+        if (!state.compareProblem) {
+          nextCompareProblem();
+          return;
+        }
+        const p = state.compareProblem;
+        setMascotMessage(
+          'Bandingkan kedua keranjang ' + p.obj.name + '!',
+          'Sentuh ' + p.obj.name + ' untuk menghitung, lalu pilih tanda >, =, atau <.',
+          false,
+          ['banding_q']
+        );
+
+        let leftHtml = '';
+        for (let i = 0; i < p.left; i++) {
+          const isC = state.compareLeftSet.has(i);
+          leftHtml += '<button class="mini-obj ' + (isC ? 'counted' : '') + '" data-cl="' + i + '" type="button">' + p.obj.emoji + '</button>';
+        }
+        let rightHtml = '';
+        for (let j = 0; j < p.right; j++) {
+          const isC = state.compareRightSet.has(j);
+          rightHtml += '<button class="mini-obj ' + (isC ? 'counted' : '') + '" data-cr="' + j + '" type="button">' + p.obj.emoji + '</button>';
+        }
+
+        const stage = document.getElementById('stageContainer');
+        stage.innerHTML =
+          '<div class="activity-top">' +
+            '<div class="activity-title">⚖️ Bandingkan Keranjang</div>' +
+            missionTrackHtml() +
+          '</div>' +
+
+          '<div class="math-stage">' +
+            '<div class="equation-banner">' +
+              '<span>' + p.left + '</span>' +
+              '<span class="eq-q" id="cmpSignBanner">?</span>' +
+              '<span>' + p.right + '</span>' +
+            '</div>' +
+
+            '<div class="baskets-row">' +
+              '<div class="basket-box">' +
+                '<div class="basket-label">Keranjang Kiri (' + p.left + ' ' + p.obj.name + ')</div>' +
+                '<div class="basket-items">' + leftHtml + '</div>' +
+              '</div>' +
+              '<div class="compare-sign-circle" id="cmpSignCircle">?</div>' +
+              '<div class="basket-box">' +
+                '<div class="basket-label">Keranjang Kanan (' + p.right + ' ' + p.obj.name + ')</div>' +
+                '<div class="basket-items">' + rightHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="feedback-pill" id="bandingFeedback"></div>' +
+
+            '<div class="compare-choices">' +
+              '<button class="compare-btn cmp-gt" data-cmp=">" type="button">' +
+                '<span class="cmp-sym">&gt;</span>' +
+                '<span class="cmp-lbl">Lebih Banyak</span>' +
+              '</button>' +
+              '<button class="compare-btn cmp-eq" data-cmp="=" type="button">' +
+                '<span class="cmp-sym">=</span>' +
+                '<span class="cmp-lbl">Sama Banyak</span>' +
+              '</button>' +
+              '<button class="compare-btn cmp-lt" data-cmp="<" type="button">' +
+                '<span class="cmp-sym">&lt;</span>' +
+                '<span class="cmp-lbl">Lebih Sedikit</span>' +
+              '</button>' +
+            '</div>' +
+
+            '<div class="action-row">' +
+              '<button class="btn-secondary" id="btnSkipCompare" type="button">⏭️ Soal Baru</button>' +
+            '</div>' +
+          '</div>';
+
+        stage.querySelectorAll('[data-cl]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.compareLocked) return;
+            const idx = parseInt(btn.getAttribute('data-cl'), 10);
+            if (!state.compareLeftSet.has(idx)) {
+              state.compareLeftSet.add(idx);
+              const n = state.compareLeftSet.size;
+              sfxTap();
+              speakClips(n <= 25 ? ['num_' + n] : null, NUMBER_WORDS[n] || String(n), 0.96);
+              renderBanding();
+            }
+          });
+        });
+
+        stage.querySelectorAll('[data-cr]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.compareLocked) return;
+            const idx = parseInt(btn.getAttribute('data-cr'), 10);
+            if (!state.compareRightSet.has(idx)) {
+              state.compareRightSet.add(idx);
+              const n = state.compareRightSet.size;
+              sfxTap();
+              speakClips(n <= 25 ? ['num_' + n] : null, NUMBER_WORDS[n] || String(n), 0.96);
+              renderBanding();
+            }
+          });
+        });
+
+        stage.querySelectorAll('[data-cmp]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (state.compareLocked) return;
+            const picked = btn.getAttribute('data-cmp');
+            if (picked === p.answer) {
+              state.compareLocked = true;
+              btn.classList.add('is-correct', 'correct-glow');
+              const bEl = document.getElementById('cmpSignBanner');
+              const cEl = document.getElementById('cmpSignCircle');
+              if (bEl) bEl.textContent = p.answer;
+              if (cEl) cEl.textContent = p.answer;
+              sfxSuccess();
+              const relClip = p.answer === '>' ? 'conn_lebih_besar' : (p.answer === '<' ? 'conn_lebih_kecil' : 'conn_sama_dengan');
+              const relText = p.answer === '>' ? 'lebih besar dari' : (p.answer === '<' ? 'lebih kecil dari' : 'sama dengan');
+              showFeedback('bandingFeedback', '🌟 Betul! ' + p.left + ' ' + relText + ' ' + p.right + '!', 'good');
+              const praise = speakClips(
+                ['conn_betul', 'num_' + p.left, relClip, 'num_' + p.right, 'conn_hebat'],
+                'Betul! ' + (NUMBER_WORDS[p.left] || p.left) + ' ' + relText + ' ' + (NUMBER_WORDS[p.right] || p.right) + '. Hebat!'
+              );
+              const newlyUnlocked = awardStar();
+              afterCelebration(praise, newlyUnlocked, 'banding', function () {
+                nextCompareProblem();
+              });
+            } else {
+              btn.classList.add('is-wrong');
+              sfxTryAgain();
+              showFeedback('bandingFeedback', 'Hampir tepat! Yuk bandingkan lagi jumlah kedua keranjang ya.', 'try');
+              speakClips(['banding_retry'], 'Hampir tepat! Yuk hitung dan bandingkan lagi kedua keranjangnya ya.');
+              setTimeout(function () { btn.classList.remove('is-wrong'); }, 500);
+            }
+          });
+        });
+
+        document.getElementById('btnSkipCompare').addEventListener('click', function () {
+          sfxTap();
+          nextCompareProblem();
+        });
+      }
+
+      /* ========================
+         SCREEN 7: ALBUM STIKER
       ======================== */
       function renderAlbum() {
         screenNavToken++;
@@ -2788,14 +3448,34 @@
         if (name === 'home') renderHome();
         else if (name === 'suku') renderSuku();
         else if (name === 'kata') { state.currentWord = null; nextWordProblem(deferPromptPromise); }
+        else if (name === 'kalimat') { state.currentSentence = null; nextSentenceProblem(deferPromptPromise); }
         else if (name === 'hitung') { state.countProblem = null; nextCountProblem(deferPromptPromise); }
         else if (name === 'tambah') { state.mathProblem = null; nextMathProblem(deferPromptPromise); }
+        else if (name === 'banding') { state.compareProblem = null; nextCompareProblem(deferPromptPromise); }
         else if (name === 'album') renderAlbum();
       }
 
       function updateLevelButtons() {
         document.getElementById('lvlTk').classList.toggle('active', state.level === 'tk');
         document.getElementById('lvlSd').classList.toggle('active', state.level === 'sd');
+      }
+
+      function updateVoiceButton() {
+        const btn = document.getElementById('btnVoiceToggle');
+        if (!btn) return;
+        const isArdi = state.voiceId === 'ardi';
+        btn.textContent = isArdi ? '👨' : '👩';
+        btn.title = isArdi
+          ? 'Suara aktif: Kak Ardi (ketuk untuk ganti ke Kak Gadis)'
+          : 'Suara aktif: Kak Gadis (ketuk untuk ganti ke Kak Ardi)';
+      }
+
+      function updateMusicButton() {
+        const btn = document.getElementById('btnMusicToggle');
+        if (!btn) return;
+        btn.classList.toggle('muted', !state.musicEnabled);
+        btn.classList.toggle('active-pill', state.musicEnabled);
+        btn.title = state.musicEnabled ? 'Musik Hutan: Aktif (ketuk untuk matikan)' : 'Musik Hutan: Mati (ketuk untuk nyalakan)';
       }
 
       function switchLevel(newLvl) {
@@ -2809,22 +3489,32 @@
           newLvl === 'tk' ? 'Level TK aktif!' : 'Level SD awal aktif!'
         );
         if (state.screen === 'home' || state.screen === 'album') {
-          // Keep level announcement playing while refreshing home/album text
           if (state.screen === 'home') {
             const lvlLabel = state.level === 'tk' ? 'Level TK (5–6 Tahun)' : 'Level SD Awal (7–8 Tahun)';
             document.getElementById('mascotHint').textContent = 'Sedang aktif: ' + lvlLabel + ' — pilih salah satu permainan seru di bawah!';
             const stage = document.getElementById('stageContainer');
             if (stage) {
-              const descs = stage.querySelectorAll('.tile-desc');
-              if (descs[1]) descs[1].textContent = state.level === 'tk'
-                ? 'Rangkai 2 suku kata jadi nama benda & hewan lucu (BO-LA, BU-KU).'
-                : 'Rangkai 3 suku kata & bunyi ng/ny (BU-NGA, KE-LIN-CI, PE-LA-NGI).';
-              if (descs[2]) descs[2].textContent = state.level === 'tk'
-                ? 'Sentuh satu per satu buah di taman untuk belajar menghitung 1–10!'
-                : 'Hitung benda sampai 20 dengan suara hitungan interaktif!';
-              if (descs[3]) descs[3].textContent = state.level === 'tk'
-                ? 'Belajar tambah (+) dan kurang (−) sampai 10 dengan gambar nyata!'
-                : 'Tantangan tambah (+) dan kurang (−) visual sampai 20!';
+              const map = {
+                kata: state.level === 'tk'
+                  ? 'Rangkai 2 suku kata jadi nama benda & hewan lucu (20 kata TK).'
+                  : 'Rangkai 3 suku kata & bunyi ng/ny (20 kata SD awal).',
+                kalimat: state.level === 'tk'
+                  ? 'Baca kalimat pendek berwarna per suku kata, lalu tebak gambarnya!'
+                  : 'Latihan membaca kalimat cerita pendek dengan bunyi ng/ny!',
+                hitung: state.level === 'tk'
+                  ? 'Sentuh satu per satu buah di taman untuk belajar menghitung 1–10!'
+                  : 'Hitung benda sampai 20 dengan suara hitungan interaktif!',
+                tambah: state.level === 'tk'
+                  ? 'Belajar tambah (+) dan kurang (−) sampai 10 dengan gambar nyata!'
+                  : 'Tantangan tambah (+) dan kurang (−) visual sampai 20!',
+                banding: state.level === 'tk'
+                  ? 'Mana yang lebih banyak (>), sama (=), atau lebih sedikit (<) sampai 10?'
+                  : 'Bandingkan jumlah dua keranjang buah & hewan sampai 20!'
+              };
+              Object.keys(map).forEach(function (k) {
+                const el = stage.querySelector('[data-desc="' + k + '"]');
+                if (el) el.textContent = map[k];
+              });
             }
           }
         } else {
@@ -2838,11 +3528,45 @@
       loadState();
       document.getElementById('starCount').textContent = state.stars;
       updateLevelButtons();
+      updateVoiceButton();
+      updateMusicButton();
 
       document.getElementById('btnHome').addEventListener('click', function () { sfxTap(); renderHome(); });
       document.getElementById('lvlTk').addEventListener('click', function () { switchLevel('tk'); });
       document.getElementById('lvlSd').addEventListener('click', function () { switchLevel('sd'); });
       document.getElementById('btnStarAlbum').addEventListener('click', function () { sfxTap(); renderAlbum(); });
+
+      document.getElementById('btnVoiceToggle').addEventListener('click', function () {
+        sfxTap();
+        state.voiceId = state.voiceId === 'gadis' ? 'ardi' : 'gadis';
+        saveState();
+        updateVoiceButton();
+        const isArdi = state.voiceId === 'ardi';
+        speakClips(
+          [isArdi ? 'voice_ardi' : 'voice_gadis'],
+          isArdi
+            ? 'Halo! Suara Kak Ardi siap menemani kamu belajar!'
+            : 'Halo! Suara Kak Gadis siap menemani kamu belajar!'
+        );
+      });
+
+      document.getElementById('btnMusicToggle').addEventListener('click', function () {
+        sfxTap();
+        state.musicEnabled = !state.musicEnabled;
+        updateMusicButton();
+        if (state.musicEnabled) {
+          if (!state.audioEnabled) {
+            state.audioEnabled = true;
+            const ab = document.getElementById('btnAudioToggle');
+            ab.textContent = '🔊';
+            ab.classList.remove('muted');
+          }
+          startForestMusic();
+          speakClips(['music_on'], 'Musik hutan dinyalakan!');
+        } else {
+          stopForestMusic();
+        }
+      });
 
       document.getElementById('btnAudioToggle').addEventListener('click', function () {
         state.audioEnabled = !state.audioEnabled;
@@ -2851,9 +3575,11 @@
         btn.classList.toggle('muted', !state.audioEnabled);
         if (state.audioEnabled) {
           sfxTap();
+          if (state.musicEnabled) startForestMusic();
           speakClips(['audio_on'], 'Suara dinyalakan!');
         } else {
           stopSpeech();
+          stopForestMusic();
         }
       });
 
